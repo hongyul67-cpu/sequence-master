@@ -6,43 +6,136 @@
 <title>시퀀스</title>
 <!-- 수업용 「모두 같은 문제」 — 다른 공용 스크립트보다 먼저 -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     시퀀스 마스터 (sequence-master) — 시퀀스(유접점 릴레이 제어)의 본편. PLC 는 「시퀀스·PLC 기초」 몫
+     규약: https://github.com/hongyul67-cpu/links/blob/master/CONVENTIONS.md
+     계획: 이 PC 의 _작업/시퀀스분리/작업지시.md (상자 A~Z · H)
+
+     ▸ 파일 나눔 — 상자마다 자기 파일만 고친다. 이 index.html 은 B(뼈대)·Z(홈 문구)만.
+         sym.js     SEQ     KS 유접점 기호 그리기 — 그림·시뮬레이터·게임 공용 (B)
+         learn1.js  LEARN1  배우기 Ⅰ~Ⅴ   (C)      figs1.js  FIG1  그림 (C)
+         learn2.js  LEARN2  배우기 Ⅵ~Ⅹ   (D)      figs2.js  FIG2  그림 (D)
+         quiz.js    QUESTIONS 연습·종합시험 문항 (F)
+         games.js   GAMES   게임 (F)
+         sim.js     SIM 엔진 + SIM_CIRCUITS 1~3 (E)  — 화면은 sim.html
+         sim-circuits.js  SIM_CIRCUITS 4~ (E2)
+         lesson.js  LESSON · UNITS 수업 슬라이드 원고 (G) — 화면은 links/board-pro.js
+       각 파일 머리 주석에 형식이 적혀 있다. 배열이 비어 있으면 홈 카드가 「준비 중」으로 뜬다.
+
+     ▸ 그림 이름 겹침 함정 — 공용 fig.js 는 전역 FIGS 하나만 읽는다.
+       그래서 figs1.js 는 FIG1, figs2.js 는 FIG2 에 담고, 아래 작은 스크립트가 둘을 합쳐 FIGS 를 만든다.
+       이 도구 안에서 const FIG · const FIGS · SLIDEFIG 같은 이름을 새로 만들지 말 것.
+     ══════════════════════════════════════════════════════════════ -->
+
+<!-- 그림 — 공용 도우미 → 상자별 그림 모음 → 합치기 (lesson.js 보다 먼저) -->
+<script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
+<script src="sym.js"></script>
+<script src="figs1.js"></script>
+<script src="figs2.js"></script>
+<script>
+  /* FIG1(Ⅰ~Ⅴ) + FIG2(Ⅵ~Ⅹ) → fig.js 가 읽는 window.FIGS. 같은 키가 있으면 콘솔에 알린다. */
+  (function(){
+    var a = window.FIG1 || {}, b = window.FIG2 || {}, all = {};
+    Object.keys(a).forEach(function(k){ all[k] = a[k]; });
+    Object.keys(b).forEach(function(k){
+      if (k in all) console.warn('[시퀀스] 그림 키 겹침: ' + k + ' — figs2.js 쪽이 덮음');
+      all[k] = b[k];
+    });
+    window.FIGS = all;
+  })();
+</script>
+
+<!-- 내용(데이터) — 비어 있어도 화면은 뜬다 -->
+<script src="learn1.js"></script>
+<script src="learn2.js"></script>
+<script src="quiz.js"></script>
+<script src="games.js"></script>
+<!-- 회로 시뮬레이터 — 화면은 sim.html. 여기서는 회로 수만 센다(SIM.boot 를 부르지 않으므로 엔진은 안 돈다) -->
+<script src="sim.js"></script>
+<script src="sim-circuits.js"></script>
+
 <style>
   :root{
-    --bg:#f5f6f8; --card:#fff; --line:#e2e5ea; --tx:#1c2430; --dim:#6b7684;
-    --pri:#2563eb; --ok:#12a150; --no:#e5484d; --warn:#f5a524;
+    --bg:#f3f5f8; --card:#fff; --line:#e2e5ea; --tx:#1c2430; --dim:#6b7684;
+    --pri:#1d4ed8; --pri2:#3b82f6; --ok:#12a150; --no:#e5484d; --warn:#f5a524;
+    --cad:#1f2937;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--tx);
        font:15px/1.65 "Pretendard","맑은 고딕",system-ui,sans-serif}
-  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 90px}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 110px}
 
-  header{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
-  header h1{font-size:20px;margin:0;font-weight:800}
+  header{margin:6px 0 14px}
+  header .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{font-size:21px;margin:0;font-weight:800}
   header .sub{color:var(--dim);font-size:13px}
+  header .lead{color:#374151;font-size:14px;margin:6px 0 0}
 
-  /* 탭 — class-mode.js 가 .tab 을 인식합니다 */
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .tab{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);
-       cursor:pointer;font-weight:700;font-size:14px;color:var(--dim)}
-  .tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  /* 홈 카드 */
+  .home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .hcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+         border-radius:16px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;
+         transition:transform .12s, box-shadow .12s, border-color .12s}
+  .hcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(29,78,216,.12);border-color:var(--pri2)}
+  .hcard .ic{font-size:28px;line-height:1}
+  .hcard h3{margin:8px 0 4px;font-size:17px}
+  .hcard .d{color:var(--dim);font-size:13.5px}
+  .hcard .n{margin-top:8px;font-weight:800;color:var(--pri);font-size:13.5px}
+  .hcard.soon{opacity:.62;cursor:default}
+  .hcard.soon:hover{transform:none;box-shadow:none;border-color:var(--line)}
+  .hcard.soon .n{color:var(--dim)}
+  .step{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:99px;padding:0 8px;
+        font-size:12px;font-weight:800;margin-right:4px}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
         padding:16px 18px;margin-bottom:12px}
   .card h3{margin:0 0 8px;font-size:16px}
   .card .body{color:#333}
-  .kw{background:#eef4ff;color:#1d4ed8;border-radius:6px;padding:1px 6px;font-weight:700}
+  .kw{background:#dbeafe;color:#1d4ed8;border-radius:6px;padding:1px 6px;font-weight:700}
 
   .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;
-       padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
+       padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit;color:inherit}
   .btn-primary{background:var(--pri);border-color:var(--pri);color:#fff}
   .btn:disabled{opacity:.5;cursor:default}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .navrow{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .navrow .ttl{font-weight:800;font-size:16px}
 
-  /* 문제 — class-mode.js 가 .choice / .explain 을 인식합니다 */
+  /* 배우기 — 단원 목록 */
+  .unit-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  .ucard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;
+         padding:14px 16px;cursor:pointer;font:inherit;color:inherit}
+  .ucard:hover{border-color:var(--pri2)}
+  .ucard b{display:block;font-size:15.5px}
+  .ucard .muted{display:block;margin-top:4px}
+
+  /* 배우기 — 카드 */
+  .lcard h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .lcard .no{color:var(--dim);font-size:13px;font-weight:700}
+  .ver{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:0 7px;
+       font-size:12px;font-weight:800}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--cad);color:#e5e7eb;border-radius:8px;
+        padding:3px 9px;font:600 13px/1.5 Consolas,"D2Coding",monospace}
+  .chip .ko{font-family:"Pretendard","맑은 고딕",sans-serif;color:#cbd5e1;font-weight:500}
+  .chip .key{background:#1d4ed8;color:#fff;border-radius:5px;padding:0 6px}
+  .learn-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+  .learn-figs figure{margin:0;max-width:520px}
+  .try{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-top:10px}
+  .try b{color:#1d4ed8}
+  .try ol{margin:6px 0 0;padding-left:22px}
+  .try li{margin:2px 0}
+  .try code,.lcard code{background:#1f2937;color:#f9fafb;border-radius:5px;padding:1px 6px;
+        font:600 13px Consolas,"D2Coding",monospace}
+  .tip{background:#fffbeb;border-left:3px solid var(--warn);border-radius:0 8px 8px 0;
+       padding:8px 12px;margin-top:10px;font-size:14px}
+
+  /* 문제 — 공용 위젯이 .choice / .explain 을 인식합니다 */
   .qnum{color:var(--dim);font-size:13px;font-weight:700}
   .qtext{font-size:17px;font-weight:700;margin:6px 0 12px;line-height:1.5}
   .choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
-          border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:15px}
+          border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:15px;font-family:inherit;color:inherit}
   .choice:hover{border-color:var(--pri)}
   .choice.correct{border-color:var(--ok);background:#eafaf1}
   .choice.wrong{border-color:var(--no);background:#fdeeee}
@@ -57,288 +150,599 @@
   .muted{color:var(--dim);font-size:13px}
   .pill{display:inline-block;background:#eef1f5;border-radius:99px;padding:2px 10px;
         font-size:12px;font-weight:700;color:var(--dim)}
+  #rankHome:empty{display:none}
+
+  @media (max-width:600px){
+    .wrap{padding:12px 10px 110px}
+    header h1{font-size:19px}
+    .card{padding:14px 14px}
+    .home-grid,.unit-list{grid-template-columns:1fr}
+    .hcard{display:grid;grid-template-columns:38px 1fr;column-gap:10px;padding:12px 14px}
+    .hcard .ic{grid-row:span 3;font-size:26px;padding-top:4px}
+    .hcard h3{margin:0 0 2px}
+    .hcard .n{margin-top:4px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>시퀀스</h1>
-    <span class="sub" id="hdSub"></span>
+    <div class="top">
+      <h1>🔌 시퀀스 마스터</h1>
+      <span class="sub" id="hdSub"></span>
+    </div>
+    <p class="lead" id="hdLead">릴레이로 기계를 순서대로 움직이는 시퀀스 제어 — 기호부터 회로까지 배우고, 버튼을 직접 눌러 보고, 게임과 시험으로 다집니다.</p>
   </header>
-
-  <div class="tabs">
-    <button class="tab on" data-view="learn">📖 배우기</button>
-    <button class="tab"    data-view="practice">✏️ 연습 8문항</button>
-    <button class="tab"    data-view="exam">🏁 종합시험 20문항</button>
-    <button class="tab"    data-view="wrong">📕 오답노트</button>
-  </div>
 
   <div id="view"></div>
 </div>
 
 <script>
 /* ══════════════════════════════════════════════════════════════
-   시퀀스
-   규약: https://github.com/hongyul67-cpu/links/blob/master/CONVENTIONS.md
-   고칠 곳은 아래 LEARN / QUESTIONS 두 배열뿐입니다.
+   화면 틀 (B) — 내용은 위 파일들의 배열에서 읽는다. 여기 숫자를 손으로 적지 않는다.
+   화면 : home · learn(단원 목록) · learn/<단원번호>(카드) · game · practice · exam · wrong · board
+          ⚡ 회로 시뮬레이터는 따로 sim.html (주소 뒤 ?rc= 등을 그대로 물고 간다)
+   주소의 #뒤에 화면 이름을 둔다(#learn, #game …) — 브라우저 뒤로·backbar 가 그대로 통한다.
    ══════════════════════════════════════════════════════════════ */
-
-/* ── 1) 배우기 — 정답을 다 보여 주는 단계. 테스트보다 반드시 앞에 ── */
-const LEARN = [
-  { unit:'1단원', t:'첫 번째 개념', body:
-    '교과서 표현을 그대로 쓰고, 필요하면 짧은 보충만 덧붙입니다. ' +
-    '핵심어는 <span class="kw">이렇게</span> 강조합니다.' },
-  { unit:'1단원', t:'두 번째 개념', body:
-    '그림이 필요하면 <b>SVG 를 직접 그려</b> 넣습니다(외부 이미지 링크는 깨집니다).' },
-];
-
-/* ── 2) 문항 — a 는 정답 보기의 번호(0부터) ──
-      ⚠ 발문·보기·해설 어디에도 정답을 흘리지 말 것.
-        캡션("절단선을 보고 고르시오")이 답을 알려 주는 사고가 실제로 있었습니다. */
-const QUESTIONS = [
-  { unit:'1단원',
-    q:'여기에 발문을 씁니다. 한 값만 가리키도록 씁니다.',
-    ch:['보기 1','보기 2','보기 3','보기 4'],
-    a:1,
-    ex:'왜 그 답인지 — 학생이 혼자 읽고 이해할 만큼.' },
-  { unit:'1단원',
-    q:'두 번째 문항.',
-    ch:['보기 1','보기 2','보기 3','보기 4'],
-    a:0,
-    ex:'해설.' },
-];
-
-/* ── 3) 설정 ── */
-const CFG = {
-  practiceN : 8,     // 연습 문항 수
-  examN     : 20,    // 종합시험 문항 수 (규약)
-  storeKey  : 'sequence-master_v1',
+var TOOL = '시퀀스';
+var CFG = {
+  examN    : 20,                  /* 종합시험 문항 수 (규약) */
+  storeKey : 'sequence-master_v1', /* 오답노트 저장 키 */
 };
 
-/* ══════════════ 여기부터는 대개 손대지 않습니다 ══════════════ */
+var $  = function(s){ return document.querySelector(s); };
+var el = function(h){ var d=document.createElement('div'); d.innerHTML=String(h).trim(); return d.firstElementChild; };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 
-const $  = s => document.querySelector(s);
-const el = (h) => { const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
-const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-
-const ST = load();
-function load(){
-  try{ return Object.assign({wrong:[],done:{}}, JSON.parse(localStorage.getItem(CFG.storeKey)||'{}')); }
-  catch(e){ return {wrong:[],done:{}}; }
+/* ── 난수 — 수업용 링크(?fix=)면 모두 같은 순서 (cbt-shuffle-convention) ── */
+function fixMode(){ return !!(window.FixOrder && window.FixOrder.on); }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rnd(key){
+  if(fixMode()) return mulberry32(hashStr(String(window.FixOrder.seed||'') + '|' + key));
+  return Math.random;
 }
+function shuffle(a, r){ r = r || Math.random; a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* ── 내용 배열 (없으면 빈 배열) ── */
+function arr(name){ var v = window[name]; return Array.isArray(v) ? v : []; }
+function LEARN(){ return arr('LEARN1').concat(arr('LEARN2')); }
+function QS(){ return arr('QUESTIONS'); }
+function GAMES_(){ return arr('GAMES'); }
+function CIRCUITS(){ return arr('SIM_CIRCUITS'); }
+function SLIDES(){ return arr('LESSON'); }
+
+/* 단원 — 카드에 나오는 차례대로 (LEARN1 → LEARN2) */
+function units(list){
+  var out = [];
+  list.forEach(function(c){ if(c.unit && out.indexOf(c.unit) < 0) out.push(c.unit); });
+  return out;
+}
+
+/* 문항 단원 — 배우기 단원 차례를 따르고, 배우기에 없는 단원은 뒤에 */
+function qUnits(){
+  var have = units(QS());
+  return units(LEARN()).filter(function(u){ return have.indexOf(u) >= 0; })
+    .concat(have.filter(function(u){ return units(LEARN()).indexOf(u) < 0; }));
+}
+
+/* ── 저장 (오답노트) ── */
+var ST = (function(){
+  try{ return Object.assign({wrong:[]}, JSON.parse(localStorage.getItem(CFG.storeKey)||'{}')); }
+  catch(e){ return {wrong:[]}; }
+})();
 function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(ST)); }catch(e){} }
 
-let quiz = null;          // 지금 풀고 있는 세트
-let lastResult = null;    // 제출용 결과
+/* 오답 한 개 넣기 — 문항·게임 공용. w = {unit, q, mine, right, ex, fig(그림 키, 선택)} (글자로) */
+function pushWrong(w){
+  ST.wrong = ST.wrong.filter(function(x){ return x.q !== w.q; });
+  ST.wrong.unshift({ unit:w.unit||'', q:w.q, fig:w.fig||'', mine:w.mine||'', right:w.right||'', ex:w.ex||'', at:Date.now() });
+  ST.wrong = ST.wrong.slice(0, 150);
+  save();
+}
 
-/* ── 화면 전환 ── */
-document.querySelectorAll('.tab').forEach(t=>{
-  t.onclick = ()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-    t.classList.add('on');
-    render(t.dataset.view);
-  };
-});
+/* ══════════════ 화면 전환 ══════════════ */
+var curView = 'home';
+function go(view){
+  view = view || 'home';
+  if(('#' + view) !== location.hash){
+    if(view === 'home' && !location.hash){ render('home'); return; }
+    location.hash = view === 'home' ? '' : view;   /* hashchange 가 render 를 부른다 */
+  } else render(view);
+}
+window.addEventListener('hashchange', function(){ render(location.hash.slice(1) || 'home'); });
+
+/* 공용 backbar.js 에 「이 도구의 첫 화면」을 알려 준다 → 단추가 🏠 처음으로 */
+window.BACKBAR_HOME   = function(){ go('home'); };
+window.BACKBAR_ATHOME = function(){ return curView === 'home'; };
+
+/* 시뮬레이터 등 다른 쪽으로 갈 때 — ?rc= · ?fix= 를 그대로 물고 간다 */
+function carry(url){ return url + (url.indexOf('?')<0 ? location.search : location.search.replace(/^\?/,'&')); }
 
 function render(view){
-  const v = $('#view');
+  var v = $('#view');
   v.innerHTML = '';
-  if(view==='learn')    return renderLearn(v);
-  if(view==='practice') return startQuiz(v,'practice');
-  if(view==='exam')     return startQuiz(v,'exam');
-  if(view==='wrong')    return renderWrong(v);
+  curView = view;
+  window.scrollTo(0, 0);
+  var m;
+  if(view === 'home')     return renderHome(v);
+  if(view === 'learn')    return renderUnits(v);
+  if((m = /^learn\/(\d+)$/.exec(view))) return renderLearn(v, +m[1]);
+  if(view === 'game')     return renderGameMenu(v);
+  if((m = /^game\/(.+)$/.exec(view)))  return runGame(v, decodeURIComponent(m[1]));
+  if(view === 'practice') return renderPracticeMenu(v);
+  if((m = /^practice\/(\d+)$/.exec(view))) return startQuiz(v, 'practice', +m[1]);
+  if(view === 'exam')     return startQuiz(v, 'exam');
+  if(view === 'wrong')    return renderWrong(v);
+  if(view === 'board')    return renderBoard(v);
+  renderHome(v);
 }
 
-/* ── 배우기 ── */
-function renderLearn(v){
-  LEARN.forEach(c=>{
-    v.appendChild(el(`<div class="card">
-      <span class="pill">${c.unit||''}</span>
-      <h3>${c.t}</h3>
-      <div class="body">${c.body}</div>
-    </div>`));
+/* 화면 위 이동줄 — 첫 화면으로는 「🏠 처음으로」, 한 칸 앞은 「← 뒤로」 (규약 6) */
+function navRow(v, title, backTo){
+  var r = el('<div class="navrow"></div>');
+  var h = el('<button class="btn">🏠 처음으로</button>');
+  h.onclick = function(){ go('home'); };
+  r.appendChild(h);
+  if(backTo){
+    var b = el('<button class="btn">← 뒤로</button>');
+    b.onclick = function(){ go(backTo); };
+    r.appendChild(b);
+  }
+  if(title) r.appendChild(el('<span class="ttl">' + title + '</span>'));
+  v.appendChild(r);
+  return r;
+}
+
+/* ══════════════ 홈 ══════════════
+   카드 순서 = 규약 6 (배우기 → 회로 시뮬레이터 → 게임 → 연습 → 종합시험 → 오답 · 슬라이드 · 다음 단계).
+   n 은 배열 길이로 세고, 0 이면 「준비 중」. 문구(d)는 Z 가 다듬는다. 진행도 잠금 없음. */
+function homeCards(){
+  var L = LEARN(), Q = QS(), G = GAMES_(), M = CIRCUITS(), S = SLIDES();
+  var U = units(L), QU = qUnits();
+  return [
+    { ic:'📖', t:'배우기', step:'1', view:'learn', ready:L.length>0,
+      d:'기호부터 자기 유지 · 인터록 · 타이머 · 전동기 회로까지, 정답을 다 보여 주며 배웁니다.',
+      n: U.length + '단원 · 카드 ' + L.length + '장' },
+    { ic:'⚡', t:'회로 시뮬레이터', step:'2', href:'sim.html', ready:M.length>0,
+      d:'버튼을 눌러 릴레이 · 램프 · 모터가 움직이는 것을 보고, 타임차트로 확인합니다.',
+      n: '회로 ' + M.length + '개' },
+    { ic:'🎮', t:'게임', step:'3', view:'game', ready:G.length>0,
+      d:'기호 판별 · 타임차트 예측 · 고장 찾기를 게임으로 다집니다.',
+      n: '게임 ' + G.length + '종' },
+    { ic:'✏️', t:'연습', step:'4', view:'practice', ready:Q.length>0,
+      d:'단원을 골라 풀고, 고르는 즉시 정답과 해설을 봅니다.',
+      n: QU.length + '단원 · ' + Q.length + '문항' },
+    { ic:'📝', t:'종합시험', step:'5', view:'exam', ready:Q.length>0,
+      d:'모든 단원에서 고르게 나옵니다. 정답은 끝나고 나서 공개.',
+      n: Math.min(CFG.examN, Q.length) + '문항' },
+    { ic:'📋', t:'오답노트', view:'wrong', ready:true,
+      d:'틀린 문제가 모입니다. 다시 읽고 넘어가세요.',
+      n: ST.wrong.length + '개' },
+    { ic:'📽️', t:'수업 슬라이드', view:'board', ready:S.length>0,
+      d:'선생님이 교실 앞 화면에 띄워 끌고 가는 슬라이드입니다.',
+      n: '슬라이드 ' + S.length + '장' },
+    { ic:'➡️', t:'다음 단계 — 시퀀스 · PLC 기초', href:'https://hongyul67-cpu.github.io/sequence-plc-master/', ready:true,
+      d:'배운 시퀀스 회로를 PLC 래더로 옮기고, 자동화설비기능사를 준비합니다.',
+      n: '다른 도구로 이동' },
+  ];
+}
+
+function renderHome(v){
+  var g = el('<div class="home-grid"></div>');
+  homeCards().forEach(function(c){
+    var b = el('<button class="hcard' + (c.ready ? '' : ' soon') + '">' +
+      '<div class="ic">' + c.ic + '</div>' +
+      '<h3>' + (c.step ? '<span class="step">' + c.step + '</span>' : '') + c.t + '</h3>' +
+      '<div class="d">' + c.d + '</div>' +
+      '<div class="n">' + (c.ready ? c.n : '🚧 준비 중') + '</div></button>');
+    b.onclick = function(){
+      if(!c.ready){ try{ window.FX && FX.shake && FX.shake(b); }catch(e){} return; }
+      if(c.href) location.href = carry(c.href);
+      else go(c.view);
+    };
+    g.appendChild(b);
   });
-  v.appendChild(el(`<div class="card row">
-    <b>다 읽었으면</b>
-    <button class="btn btn-primary" id="goPractice">✏️ 연습 ${CFG.practiceN}문항 풀어보기</button>
-  </div>`));
-  $('#goPractice').onclick = ()=>document.querySelector('[data-view="practice"]').click();
+  v.appendChild(g);
+  var rk = el('<div id="rankHome" style="margin-top:14px"></div>');
+  try{ if(window.Rank && Rank.card) rk.innerHTML = Rank.card(); }catch(e){ console.warn('Rank', e); }
+  v.appendChild(rk);
 }
 
-/* ── 문제 풀이 ──
-   연습  : 고르는 즉시 정답·해설 공개, 점수 실시간, 연출 있음
-   종합  : 아무것도 알려주지 않음, 점수 감춤, 연출 없음 (규약 2)  */
-function startQuiz(v, mode){
-  const n = mode==='exam' ? CFG.examN : CFG.practiceN;
-  quiz = { mode, i:0, correct:0, picks:[],
-           list: shuffle(QUESTIONS.slice()).slice(0, Math.min(n, QUESTIONS.length)),
-           startTime: Date.now() };
-  if(!quiz.list.length){ v.appendChild(el('<div class="empty">문항이 아직 없습니다.</div>')); return; }
-  drawQ(v);
+function headerSub(){
+  var L = LEARN(), U = units(L);
+  var parts = [];
+  if(L.length) parts.push('배우기 ' + U.length + '단원 ' + L.length + '장');
+  if(CIRCUITS().length) parts.push('회로 ' + CIRCUITS().length);
+  if(GAMES_().length) parts.push('게임 ' + GAMES_().length);
+  if(QS().length) parts.push('문항 ' + QS().length);
+  if(SLIDES().length) parts.push('📽️ 슬라이드 ' + SLIDES().length);
+  $('#hdSub').textContent = parts.join(' · ');
 }
 
-function drawQ(v){
-  const q = quiz.list[quiz.i];
-  const isExam = quiz.mode==='exam';
-  v.innerHTML='';
-  v.appendChild(el(`<div class="progress"><i style="width:${quiz.i/quiz.list.length*100}%"></i></div>`));
-  const card = el(`<div class="card">
-      <div class="qnum">${quiz.i+1} / ${quiz.list.length}
-        ${isExam ? '<span class="pill" style="margin-left:6px">채점은 마지막에</span>'
-                 : `<span class="pill" style="margin-left:6px">${quiz.correct}개 맞힘</span>`}</div>
-      <div class="qtext">${q.q}</div>
-      <div id="chs"></div>
-      <div id="exp"></div>
-    </div>`);
-  v.appendChild(card);
+/* ══════════════ 📖 배우기 ══════════════
+   LEARN1(Ⅰ~Ⅴ) + LEARN2(Ⅵ~Ⅹ) 를 합쳐 단원 → 카드로 그린다. 카드 형식은 learn1.js 머리 주석. */
+function renderUnits(v){
+  navRow(v, '📖 배우기');
+  var L = LEARN(), U = units(L);
+  if(!U.length){ v.appendChild(el('<div class="empty">🚧 배우기 카드를 준비하고 있습니다.</div>')); return; }
+  v.appendChild(el('<div class="card muted" style="margin-bottom:10px">단원을 고르세요. 어느 단원부터 봐도 됩니다. ' +
+    '카드마다 <b>기호 · 기기 이름</b>과 <b>직접 해 보기</b>가 있습니다.</div>'));
+  var g = el('<div class="unit-list"></div>');
+  U.forEach(function(u, i){
+    var n = L.filter(function(c){ return c.unit === u; }).length;
+    var b = el('<button class="ucard"><b>' + esc(u) + '</b><span class="muted">카드 ' + n + '장</span></button>');
+    b.onclick = function(){ go('learn/' + i); };
+    g.appendChild(b);
+  });
+  v.appendChild(g);
+}
 
-  const chs = card.querySelector('#chs');
-  q.ch.forEach((c,idx)=>{
-    const b = el(`<button class="choice">${idx+1}. ${c}</button>`);
-    b.onclick = ()=>pick(v, idx, b);
+function cardFigs(c){
+  if(!window.FIG) return '';
+  var keys = (c.fig || []).slice();
+  /* figs 쪽에서 cards:['카드 제목'] 으로 걸어 둔 그림도 붙인다 */
+  Object.keys(window.FIGS || {}).forEach(function(k){
+    var e = FIGS[k];
+    if(e && (e.cards || []).indexOf(c.t) >= 0 && keys.indexOf(k) < 0) keys.push(k);
+  });
+  keys = keys.filter(function(k){ return FIG.has ? FIG.has(k) : true; });
+  return keys.length ? '<div class="learn-figs">' + keys.map(function(k){ return FIG.figure(k); }).join('') + '</div>' : '';
+}
+
+function cardHTML(c, no){
+  var chips = (c.parts || []).map(function(m){
+    return '<span class="chip">' + esc(m.en || '') +
+      (m.ko ? '<span class="ko">' + esc(m.ko) + '</span>' : '') +
+      (m.key ? '<span class="key">' + esc(m.key) + '</span>' : '') + '</span>';
+  }).join('');
+  var tr = '';
+  if((c.try || []).length || c.sim){
+    tr = '<div class="try"><b>🖱️ 직접 해 보기</b>' +
+      ((c.try || []).length ? '<ol>' + c.try.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') +
+      (c.sim ? '<div style="margin-top:8px"><button class="btn btn-primary" data-sim="' + (+c.sim) + '">' +
+               '⚡ 회로 시뮬레이터 ' + (+c.sim) + '번 회로로 해 보기 →</button></div>' : '') +
+      '</div>';
+  }
+  return '<div class="card lcard">' +
+    '<h3><span class="no">' + no + '</span>' + c.t + (c.ver ? ' <span class="ver">' + esc(c.ver) + ' 기준</span>' : '') + '</h3>' +
+    (chips ? '<div class="chips">' + chips + '</div>' : '') +
+    cardFigs(c) +
+    '<div class="body">' + (c.body || '') + '</div>' +
+    tr +
+    (c.tip ? '<div class="tip">💡 ' + c.tip + '</div>' : '') +
+    '</div>';
+}
+
+function renderLearn(v, ui){
+  var L = LEARN(), U = units(L), u = U[ui];
+  if(u == null){ go('learn'); return; }
+  navRow(v, '📖 ' + esc(u), 'learn');
+  L.filter(function(c){ return c.unit === u; }).forEach(function(c, i){
+    var card = el(cardHTML(c, (i+1) + '.'));
+    var sb = card.querySelector('[data-sim]');
+    if(sb) sb.onclick = function(){ location.href = carry('sim.html?c=' + sb.getAttribute('data-sim')); };
+    v.appendChild(card);
+  });
+  /* 단원 끝 — 다음 단원 · 연습으로 (진행도 잠금 없음) */
+  var r = el('<div class="card row"><b>다 읽었으면</b></div>');
+  if(U[ui+1] != null){
+    var nx = el('<button class="btn btn-primary">다음 단원 →</button>');
+    nx.onclick = function(){ go('learn/' + (ui+1)); };
+    r.appendChild(nx);
+  }
+  var qi = qUnits().indexOf(u);
+  if(qi >= 0){
+    var pr = el('<button class="btn">✏️ 이 단원 연습 문제</button>');
+    pr.onclick = function(){ go('practice/' + qi); };
+    r.appendChild(pr);
+  }
+  v.appendChild(r);
+}
+
+/* ══════════════ ✏️ 연습 · 📝 종합시험 ══════════════
+   문항 형식은 quiz.js 머리 주석. 보기 순서를 섞는다(수업용 링크면 모두 같은 순서).
+   연습 : 고르는 즉시 정답·해설 공개 (한 번 고르면 끝 — 채점 1회)
+   종합 : 아무것도 알려 주지 않음, 점수·효과음 감춤 → 끝나고 오답 공개 (규약 2) */
+var quiz = null;
+
+/* 섞으면 안 되는 문항 — 보기·발문에 ①~④ 가 있거나 「모두」류 보기 */
+function mixable(q){
+  if(q.noShuffle) return false;
+  var all = q.q + ' ' + q.ch.join(' ');
+  if(/[①②③④⑤]/.test(all)) return false;
+  if(q.ch.some(function(c){ return /(모두 (옳|맞|틀|해당)|위의 것 모두|보기 모두|정답 없음)/.test(String(c)); })) return false;
+  return true;
+}
+function prepQ(q, key){
+  var idx = q.ch.map(function(_, i){ return i; });
+  if(mixable(q)) idx = shuffle(idx, rnd('ch|' + key + '|' + q.q));
+  return { src:q, unit:q.unit||'', q:q.q, ch: idx.map(function(i){ return q.ch[i]; }),
+           a: idx.indexOf(q.a), ex:q.ex||'', fig:q.fig||'' };
+}
+/* 문제 그림 — 정답 이름표(ans:true)를 가린 채로 그린다(정답 유출 3원칙) */
+function qFig(key){
+  if(!key || !window.FIG || (FIG.has && !FIG.has(key))) return '';
+  try{ return '<div class="learn-figs">' + FIG.figure(key, {labels:false}) + '</div>'; }catch(e){ console.warn('[그림] ' + key, e); return ''; }
+}
+
+function renderPracticeMenu(v){
+  navRow(v, '✏️ 연습');
+  var Q = QS(), U = qUnits();
+  if(!U.length){ v.appendChild(el('<div class="empty">🚧 연습 문항을 준비하고 있습니다.</div>')); return; }
+  v.appendChild(el('<div class="card muted" style="margin-bottom:10px">단원을 고르세요. 고르는 즉시 정답과 해설이 나옵니다.</div>'));
+  var g = el('<div class="unit-list"></div>');
+  U.forEach(function(u, i){
+    var n = Q.filter(function(q){ return q.unit === u; }).length;
+    var b = el('<button class="ucard"><b>' + esc(u) + '</b><span class="muted">' + n + '문항</span></button>');
+    b.onclick = function(){ go('practice/' + i); };
+    g.appendChild(b);
+  });
+  v.appendChild(g);
+}
+
+/* 종합시험 — 단원마다 돌아가며 한 문항씩 뽑아 고르게 */
+function pickExam(Q, n){
+  var r = rnd('exam'), U = qUnits();
+  var pools = U.map(function(u){ return shuffle(Q.filter(function(q){ return q.unit === u; }), r); });
+  var out = [];
+  while(out.length < n && pools.some(function(p){ return p.length; })){
+    pools.forEach(function(p){ if(p.length && out.length < n) out.push(p.shift()); });
+  }
+  return shuffle(out, r);
+}
+
+function startQuiz(v, mode, ui){
+  var Q = QS(), list, part;
+  if(mode === 'exam'){
+    list = pickExam(Q, CFG.examN); part = '종합시험';
+  } else {
+    var U = qUnits(), u = U[ui];
+    if(u == null){ go('practice'); return; }
+    list = shuffle(Q.filter(function(q){ return q.unit === u; }), rnd('practice|' + u));
+    part = '연습 — ' + u;
+  }
+  navRow(v, mode === 'exam' ? '📝 종합시험' : '✏️ ' + esc(part.replace('연습 — ','')), mode === 'exam' ? null : 'practice');
+  if(!list.length){ v.appendChild(el('<div class="empty">🚧 문항을 준비하고 있습니다.</div>')); return; }
+  quiz = { mode:mode, part:part, i:0, correct:0, picks:[], combo:0,
+           list: list.map(function(q, k){ return prepQ(q, mode + k); }), startTime: Date.now() };
+  var box = el('<div id="qbox"></div>');
+  v.appendChild(box);
+  drawQ(box);
+}
+
+function drawQ(box){
+  var q = quiz.list[quiz.i], isExam = quiz.mode === 'exam';
+  box.innerHTML = '';
+  box.appendChild(el('<div class="progress"><i style="width:' + (quiz.i/quiz.list.length*100) + '%"></i></div>'));
+  var card = el('<div class="card">' +
+    '<div class="qnum">' + (quiz.i+1) + ' / ' + quiz.list.length +
+      (isExam ? ' <span class="pill" style="margin-left:6px">채점은 마지막에</span>'
+              : ' <span class="pill" style="margin-left:6px">' + quiz.correct + '개 맞힘</span>' +
+                (quiz.combo >= 2 ? ' <span class="pill" style="background:#fef3c7;color:#92400e">🔥 ' + quiz.combo + '콤보</span>' : '')) +
+    '</div>' +
+    (isExam ? '' : '<span class="pill">' + esc(q.unit) + '</span>') +
+    '<div class="qtext">' + q.q + '</div>' + qFig(q.fig) + '<div class="chs"></div><div class="exp"></div></div>');
+  box.appendChild(card);
+  var chs = card.querySelector('.chs');
+  q.ch.forEach(function(c, idx){
+    var b = el('<button class="choice">' + (idx+1) + '. ' + c + '</button>');
+    b.onclick = function(){ pick(box, card, idx, b); };
     chs.appendChild(b);
   });
 }
 
-function pick(v, idx, btn){
-  const q = quiz.list[quiz.i];
-  const ok = idx === q.a;
-  quiz.picks.push({q, pick:idx, ok});
-  if(ok) quiz.correct++;
-  else   pushWrong(q, idx);
+function pick(box, card, idx, btn){
+  var q = quiz.list[quiz.i], ok = idx === q.a;
+  quiz.picks.push({ q:q, pick:idx, ok:ok });
+  if(ok){ quiz.correct++; quiz.combo++; } else quiz.combo = 0;
+  if(!ok) pushWrong({ unit:q.unit, q:q.q, fig:q.fig, mine:(idx+1) + '. ' + q.ch[idx], right:(q.a+1) + '. ' + q.ch[q.a], ex:q.ex });
 
-  if(quiz.mode==='exam'){                 // 종합시험 — 아무 표시 없이 다음으로
+  if(quiz.mode === 'exam'){             /* 종합시험 — 아무 표시 없이 다음으로 */
     quiz.i++;
-    if(quiz.i >= quiz.list.length) return finish(v);
-    return drawQ(v);
+    if(quiz.i >= quiz.list.length) return finishQuiz(box);
+    return drawQ(box);
   }
-
-  /* 연습 — 정답·해설 즉시 공개 + 연출 */
-  document.querySelectorAll('.choice').forEach((b,i)=>{
+  /* 연습 — 정답·해설 즉시 공개 + 연출. 다시 고를 수 없음(채점 1회) */
+  card.querySelectorAll('.choice').forEach(function(b, i){
     b.disabled = true;
-    if(i===q.a) b.classList.add('correct');
-    if(i===idx) b.classList.add('picked', ok?'correct':'wrong');
+    if(i === q.a) b.classList.add('correct');
+    if(i === idx) b.classList.add('picked', ok ? 'correct' : 'wrong');
   });
-  try{ if(window.FX) ok ? FX.ok(btn) : FX.no(btn); }catch(e){ console.warn('FX', e); }
-
-  const exp = document.querySelector('#exp');
-  exp.appendChild(el(`<div class="explain"><b>${ok?'맞았습니다':'정답은 '+(q.a+1)+'번'}</b><br>${q.ex||''}</div>`));
-  const next = el(`<div class="row" style="margin-top:12px">
-      <button class="btn btn-primary">${quiz.i+1>=quiz.list.length?'결과 보기':'다음 문제 →'}</button></div>`);
-  exp.appendChild(next);
-  next.querySelector('button').onclick = ()=>{
+  try{ if(window.FX){ ok ? (FX.ok ? FX.ok(btn) : FX.burst && FX.burst(btn)) : (FX.no ? FX.no(btn) : FX.shake && FX.shake(btn)); } }catch(e){ console.warn('FX', e); }
+  var exp = card.querySelector('.exp');
+  exp.appendChild(el('<div class="explain"><b>' + (ok ? '맞았습니다' : '정답은 ' + (q.a+1) + '번') + '</b><br>' + q.ex + '</div>'));
+  var nx = el('<div class="row" style="margin-top:12px"><button class="btn btn-primary">' +
+    (quiz.i+1 >= quiz.list.length ? '결과 보기' : '다음 문제 →') + '</button></div>');
+  exp.appendChild(nx);
+  nx.querySelector('button').onclick = function(){
     quiz.i++;
-    if(quiz.i >= quiz.list.length) return finish(v);
-    drawQ(v);
+    if(quiz.i >= quiz.list.length) return finishQuiz(box);
+    drawQ(box);
   };
 }
 
-function pushWrong(q, pick){
-  ST.wrong = ST.wrong.filter(w => w.q !== q.q);
-  ST.wrong.unshift({ unit:q.unit||'', q:q.q, ch:q.ch, a:q.a, pick, ex:q.ex||'', at:Date.now() });
-  ST.wrong = ST.wrong.slice(0, 100);
-  save();
+function finishQuiz(box){
+  var n = quiz.list.length, sec = Math.round((Date.now() - quiz.startTime)/1000);
+  var bad = quiz.picks.filter(function(p){ return !p.ok; });
+  showResult(box, {
+    part: quiz.part, score: Math.round(quiz.correct/n*100), correct: quiz.correct, total: n, sec: sec,
+    wrongTxt: bad.map(function(p){ return (p.q.unit ? p.q.unit + ' ' : '') + String(p.q.q).replace(/<[^>]+>/g,'').slice(0,24) + '… → ' + p.q.ch[p.q.a]; }),
+    wrongCards: bad.map(function(p){ return { unit:p.q.unit, q:p.q.q, fig:p.q.fig, mine:(p.pick+1)+'. '+p.q.ch[p.pick], right:(p.q.a+1)+'. '+p.q.ch[p.q.a], ex:p.q.ex }; }),
+    again: quiz.mode === 'exam' ? 'exam' : location.hash.slice(1),
+  });
 }
 
-/* ── 끝난 뒤 ── */
-function finish(v){
-  const n   = quiz.list.length;
-  const pct = Math.round(quiz.correct / n * 100);
-  const sec = Math.round((Date.now() - quiz.startTime)/1000);
-  const part = quiz.mode==='exam' ? '종합시험' : '연습';
+/* ══════════════ 결과 화면 — 연습 · 종합시험 · 게임 공용 ══════════════
+   r = { part, score(0~100), correct, total, sec, wrongTxt:[글자], wrongCards:[{unit,q,mine,right,ex}], again:'화면이름' }
+   제출을 먼저 붙인다 — 연출·계급에서 오류가 나도 제출 단추는 살아 있어야 한다. */
+var lastResult = null;
+function showResult(box, r){
+  box.innerHTML = '';
+  var sec = r.sec || 0;
+  box.appendChild(el('<div class="card" style="text-align:center">' +
+    '<div class="muted">' + esc(r.part) + '</div>' +
+    '<div class="score">' + r.score + '점</div>' +
+    '<div class="muted">' + (r.total ? r.total + '개 중 ' + r.correct + '개 · ' : '') + Math.floor(sec/60) + '분 ' + (sec%60) + '초</div>' +
+    '<div class="rankBox" style="margin-top:12px"></div>' +
+    '<div class="rSubmitAnchor" style="margin-top:12px"></div>' +
+    '<div class="row" style="justify-content:center;margin-top:10px"></div></div>'));
+  var top = box.lastChild;
+  var again = el('<button class="btn">↻ 다시 하기</button>');
+  again.onclick = function(){ render(r.again || curView); };
+  var home = el('<button class="btn">🏠 처음으로</button>');
+  home.onclick = function(){ go('home'); };
+  top.querySelector('.row').appendChild(again);
+  top.querySelector('.row').appendChild(home);
 
-  v.innerHTML = '';
-  v.appendChild(el(`<div class="card" style="text-align:center">
-      <div class="score">${pct}점</div>
-      <div class="muted">${n}문항 중 ${quiz.correct}개 정답 · ${Math.floor(sec/60)}분 ${sec%60}초</div>
-      <div id="rankBox" style="margin-top:12px"></div>
-      <div id="rSubmitAnchor" style="margin-top:12px"></div>
-    </div>`));
+  (r.wrongCards || []).forEach(function(w, i){
+    if(i === 0) box.appendChild(el('<div class="card"><h3>📋 틀린 문제</h3><div class="muted">오답노트에도 모였습니다.</div></div>'));
+    box.appendChild(wrongCard(w));
+  });
 
-  /* 오답노트 — 종합시험은 여기서 처음으로 정답을 본다 */
-  const bad = quiz.picks.filter(p=>!p.ok);
-  if(bad.length){
-    v.appendChild(el('<div class="card"><h3>📕 틀린 문제</h3></div>'));
-    bad.forEach(p=>{
-      v.appendChild(el(`<div class="card">
-        <span class="pill">${p.q.unit||''}</span>
-        <div class="qtext">${p.q.q}</div>
-        <div class="muted">내가 고른 답 : ${p.pick+1}. ${p.q.ch[p.pick]}</div>
-        <div style="color:var(--ok);font-weight:700">정답 : ${p.q.a+1}. ${p.q.ch[p.q.a]}</div>
-        <div class="explain">${p.q.ex||''}</div>
-      </div>`));
-    });
-  }
-
-  /* 제출을 먼저 붙입니다 — 연출·계급에서 오류가 나도 제출 버튼은 살아 있어야 합니다.
-     (실제로 소리 재생이 막힌 환경에서 FX 가 던진 오류에 제출 버튼이 통째로 사라진 적이 있습니다) */
-  mountSubmit(pct, quiz.correct, n, sec, part, bad);
-
+  mountSubmit(top.querySelector('.rSubmitAnchor'), r);
   try{
-    if(window.FX && pct>=60){
-      FX.banner({ title: pct>=90?'훌륭합니다!':'통과!', sub:`${part} ${pct}점`,
-                  stars: FX.starsFor ? FX.starsFor(pct) : 0 });
+    if(window.FX && FX.banner && r.score >= 60){
+      /* FX.starsFor 는 「틀린 개수」를 받는다(0개=별 3) — 점수를 넣으면 100점도 별 0개가 된다(오토캐드에서 찾은 함정).
+         문항 수가 없는 게임은 점수로 틀린 개수를 어림한다. */
+      var miss = r.total ? r.total - r.correct : (r.score >= 90 ? 0 : r.score >= 75 ? 2 : 5);
+      FX.banner({ title: r.score >= 90 ? '훌륭합니다!' : '통과!', sub: r.part + ' ' + r.score + '점',
+                  stars: FX.starsFor ? FX.starsFor(miss) : 0 });
     }
   }catch(e){ console.warn('FX', e); }
   try{
     if(window.Rank){
-      const res = Rank.award(pct, { mode:`시퀀스 — ${part}` });   // RP 정산
-      $('#rankBox').innerHTML = Rank.resultBox(res);                     // 문자열 HTML 을 돌려줍니다
+      var res = Rank.award(r.score, { mode: r.part });
+      top.querySelector('.rankBox').innerHTML = Rank.resultBox(res);
     }
   }catch(e){ console.warn('Rank', e); }
 }
 
-/* ── 결과 제출 (규약 1) ──
-   mode 는 파트마다 다르게, wrong 은 번호가 아니라 "무엇을 틀렸는지" */
-function mountSubmit(pct, correct, total, sec, part, bad){
-  lastResult = {
-    mode   : `시퀀스 — ${part}`,
-    score  : pct, correct, total,
-    wrong  : bad.map(p => `${p.q.unit||''} ${p.q.q.slice(0,24)}… → 정답 ${p.q.a+1}번`),
-    durationSec : sec,
-  };
-  const anchor = $('#rSubmitAnchor');
+/* 결과 제출 (규약 1) — tool 은 늘 「시퀀스」(collector.js data-tool), 활동은 mode 로 */
+function mountSubmit(anchor, r){
+  lastResult = { mode:r.part, score:r.score, correct:r.correct, total:r.total,
+                 wrong:r.wrongTxt || [], durationSec:r.sec };
   if(!(window.ResultCollector && ResultCollector.attach) || !anchor) return;
-  const btn = ResultCollector.attach(anchor, ()=>lastResult, {
-    id:'rcBtn', className:'btn btn-primary',
-    mode: lastResult.mode,
-    extra: [`시퀀스 ${part} ${pct}점`],
+  var btn = ResultCollector.attach(anchor, function(){ return lastResult; }, {
+    className:'btn btn-primary', mode:r.part, extra:[TOOL + ' ' + r.part + ' ' + r.score + '점'],
   });
-  if(btn){ btn.style.width='100%'; btn.textContent = `📤 [${part}] 결과 제출`; }
+  if(btn){ btn.style.width = '100%'; btn.textContent = '📤 [' + r.part + '] 결과 제출'; }
 }
 
-/* ── 오답노트 (쌓인 것) ── */
+/* ══════════════ 🎮 게임 ══════════════
+   GAMES 형식은 games.js 머리 주석. 게임은 받은 상자(box) 안에만 그리고, 끝나면 api.done({...}). */
+function renderGameMenu(v){
+  navRow(v, '🎮 게임');
+  var G = GAMES_();
+  if(!G.length){ v.appendChild(el('<div class="empty">🚧 게임을 준비하고 있습니다.</div>')); return; }
+  var g = el('<div class="home-grid"></div>');
+  G.forEach(function(gm){
+    var b = el('<button class="hcard"><div class="ic">' + (gm.icon || '🎮') + '</div><h3>' + esc(gm.name) + '</h3>' +
+               '<div class="d">' + (gm.desc || '') + '</div></button>');
+    b.onclick = function(){ go('game/' + encodeURIComponent(gm.id)); };
+    g.appendChild(b);
+  });
+  v.appendChild(g);
+}
+
+function runGame(v, id){
+  var gm = GAMES_().filter(function(g){ return g.id === id; })[0];
+  if(!gm){ go('game'); return; }
+  navRow(v, (gm.icon || '🎮') + ' ' + esc(gm.name), 'game');
+  var box = el('<div class="game-box"></div>');
+  v.appendChild(box);
+  var t0 = Date.now(), finished = false;
+  var api = {
+    el: el, esc: esc, shuffle: shuffle, rnd: rnd, fx: window.FX || null,
+    pushWrong: pushWrong,
+    /* 게임이 끝나면 한 번 부른다. o = { score:0~100, correct, total, wrong:[글자], wrongCards:[…], sec } */
+    done: function(o){
+      if(finished) return; finished = true;
+      o = o || {};
+      showResult(box, { part:'게임 — ' + gm.name, score:Math.max(0, Math.min(100, Math.round(o.score||0))),
+        correct:o.correct||0, total:o.total||0, sec:o.sec != null ? o.sec : Math.round((Date.now()-t0)/1000),
+        wrongTxt:o.wrong||[], wrongCards:o.wrongCards||[], again:'game/' + encodeURIComponent(gm.id) });
+    },
+    back: function(){ go('game'); },
+  };
+  try{ gm.start(box, api); }
+  catch(e){ console.error('[게임] ' + gm.id, e); box.appendChild(el('<div class="empty">게임을 여는 중 오류가 났습니다.</div>')); }
+}
+
+/* ══════════════ 📋 오답노트 ══════════════ */
+function wrongCard(w){
+  return el('<div class="card">' +
+    (w.unit ? '<span class="pill">' + esc(w.unit) + '</span>' : '') +
+    '<div class="qtext">' + w.q + '</div>' + qFig(w.fig) +
+    (w.mine ? '<div class="muted">내가 고른 답 : ' + w.mine + '</div>' : '') +
+    '<div style="color:var(--ok);font-weight:700">정답 : ' + w.right + '</div>' +
+    (w.ex ? '<div class="explain">' + w.ex + '</div>' : '') + '</div>');
+}
 function renderWrong(v){
+  navRow(v, '📋 오답노트');
   if(!ST.wrong.length){
-    v.appendChild(el('<div class="empty">🗒️ 아직 오답이 없어요!<br>연습이나 종합시험을 풀면 여기에 모입니다.</div>'));
+    v.appendChild(el('<div class="empty">🗒️ 아직 오답이 없어요!<br>게임·연습·종합시험을 풀면 여기에 모입니다.</div>'));
     return;
   }
-  v.appendChild(el(`<div class="card row">
-      <b>${ST.wrong.length}문항</b>
-      <button class="btn" id="clrWrong">비우기</button></div>`));
-  $('#clrWrong').onclick = ()=>{ ST.wrong=[]; save(); render('wrong'); };
-  ST.wrong.forEach(w=>{
-    v.appendChild(el(`<div class="card">
-      <span class="pill">${w.unit}</span>
-      <div class="qtext">${w.q}</div>
-      <div class="muted">내가 고른 답 : ${w.pick+1}. ${w.ch[w.pick]}</div>
-      <div style="color:var(--ok);font-weight:700">정답 : ${w.a+1}. ${w.ch[w.a]}</div>
-      <div class="explain">${w.ex}</div>
-    </div>`));
+  var head = el('<div class="card row"><b>' + ST.wrong.length + '개</b><button class="btn">비우기</button></div>');
+  head.querySelector('button').onclick = function(){ ST.wrong = []; save(); render('wrong'); };
+  v.appendChild(head);
+  ST.wrong.forEach(function(w){ v.appendChild(wrongCard(w)); });
+}
+
+/* ══════════════ 📽️ 수업 슬라이드 ══════════════
+   원고는 lesson.js(LESSON · UNITS), 화면은 links 의 공용 board-pro.js. 뷰어 사본을 두지 않는다. */
+function renderBoard(v){
+  navRow(v, '📽️ 수업 슬라이드');
+  v.appendChild(el('<div class="card"><span class="muted">프로젝터·큰 화면으로 앞에서 끌고 가는 화면입니다. ' +
+    '요점 속 <b>파란 빈칸</b>은 눌러야 답이 열립니다 — 학생에게 먼저 물어보세요.</span></div>'));
+  if(!window.BoardPro || !SLIDES().length){
+    v.appendChild(el('<div class="empty">🚧 수업 슬라이드를 준비하고 있습니다.</div>'));
+    return;
+  }
+  var btn = el('<button class="btn btn-primary" style="width:100%;padding:14px;font-size:16px">📽️ 수업 슬라이드 열기 →</button>');
+  btn.onclick = openBoard;
+  v.appendChild(btn);
+}
+function openBoard(){
+  var ALL = SLIDES(), U = arr('UNITS');
+  var menu = U.map(function(u){
+    return { icon:'📘', title:u.name, desc:'슬라이드 ' + u.idx.length + '장',
+             run:{ kind:'lesson', deck:u.idx.map(function(i){ return ALL[i]; }) } };
+  });
+  menu.push({ icon:'📚', wide:true, title:'전체 이어서 (' + ALL.length + '장)', desc:'처음부터 끝까지 이어서.',
+              run:{ kind:'lesson', deck:ALL } });
+  menu.push({ icon:'⬜', wide:true, title:'빈 칠판', desc:'슬라이드 없이 판서만.', run:{ kind:'blank' } });
+  BoardPro.open({
+    title:'📽️ 시퀀스 · 수업 슬라이드',
+    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.',
+    menu: menu,
   });
 }
 
-$('#hdSub').textContent = `문항 ${QUESTIONS.length} · 개념 ${LEARN.length}`;
-render('learn');
+/* 공용 위젯·lesson.js 가 모두 붙은 뒤에 첫 화면을 그린다(계급 카드·슬라이드 수가 그때 생긴다) */
+document.addEventListener('DOMContentLoaded', function(){
+  headerSub();
+  render(location.hash.slice(1) || 'home');
+});
 </script>
 
-<!-- 공용 위젯 — 순서 그대로 두세요 (규약 1 · 3 · 3-1) -->
+<!-- 수업 슬라이드 — 원고(lesson.js)는 이 저장소 것, 화면(board-pro.js)은 links 의 공용 파일 -->
+<script src="lesson.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
+
+<!-- 공용 위젯 — 순서 그대로 두세요 (규약 1 · 3 · 3-1)
+     class-mode.js 는 규약 3 에 따라 더 쓰지 않는다(수업용 화면은 board-pro.js 가 대신).
+     계급은 따로 「시퀀스」(오토캐드처럼 이 도구만). 시퀀스·PLC 기초(「시퀀스·PLC 기초」)와 합칠지는 Z 가 사용자에게 묻는다. -->
 <script src="https://hongyul67-cpu.github.io/links/collector.js"  data-tool="시퀀스"></script>
 <script src="https://hongyul67-cpu.github.io/links/fx.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/rank.js"       data-tool="시퀀스" data-pace="class"></script>
-<script src="https://hongyul67-cpu.github.io/links/class-mode.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
 </body>
 </html>
