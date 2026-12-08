@@ -14,8 +14,8 @@
 
      ▸ 파일 나눔 — 상자마다 자기 파일만 고친다. 이 index.html 은 B(뼈대)·Z(홈 문구)만.
          sym.js     SEQ     KS 유접점 기호 그리기 — 그림·시뮬레이터·게임 공용 (B)
-         learn1.js  LEARN1  배우기 Ⅰ~Ⅴ   (C)      figs1.js  FIG1  그림 (C)
-         learn2.js  LEARN2  배우기 Ⅵ~Ⅹ   (D)      figs2.js  FIG2  그림 (D)
+         learn1.js  LEARN1  배우기 Ⅰ~Ⅵ   (C)      figs1.js  FIG1  그림 (C)
+         learn2.js  LEARN2  배우기 Ⅶ~Ⅺ   (D)      figs2.js  FIG2  그림 (D)
          quiz.js    QUESTIONS 연습·종합시험 문항 (F)
          games.js   GAMES   게임 (F)
          sim.js     SIM 엔진 + SIM_CIRCUITS 1~3 (E)  — 화면은 sim.html
@@ -34,7 +34,7 @@
 <script src="figs1.js"></script>
 <script src="figs2.js"></script>
 <script>
-  /* FIG1(Ⅰ~Ⅴ) + FIG2(Ⅵ~Ⅹ) → fig.js 가 읽는 window.FIGS. 같은 키가 있으면 콘솔에 알린다. */
+  /* FIG1(Ⅰ~Ⅵ) + FIG2(Ⅶ~Ⅺ) → fig.js 가 읽는 window.FIGS. 같은 키가 있으면 콘솔에 알린다. */
   (function(){
     var a = window.FIG1 || {}, b = window.FIG2 || {}, all = {};
     Object.keys(a).forEach(function(k){ all[k] = a[k]; });
@@ -365,7 +365,7 @@ function headerSub(){
 }
 
 /* ══════════════ 📖 배우기 ══════════════
-   LEARN1(Ⅰ~Ⅴ) + LEARN2(Ⅵ~Ⅹ) 를 합쳐 단원 → 카드로 그린다. 카드 형식은 learn1.js 머리 주석. */
+   LEARN1(Ⅰ~Ⅵ) + LEARN2(Ⅶ~Ⅺ) 를 합쳐 단원 → 카드로 그린다. 카드 형식은 learn1.js 머리 주석. */
 function renderUnits(v){
   navRow(v, '📖 배우기');
   var L = LEARN(), U = units(L);

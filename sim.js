@@ -5,6 +5,7 @@
 
    ▸ 지킬 약속 (B 가 정한 틀 — 바꾸면 진행 기록에 적기)
      1) 회로는 전역 배열 window.SIM_CIRCUITS 에 push 한다. sim-circuits.js(E2)가 4번부터 이어서 push.
+     1-1) 회로 번호는 A 확정 표(_작업/시퀀스분리/A/단원표.md): E 는 1 AND·OR · 2 자기 유지 · 3 인터록.
      2) 엔진은 window.SIM 하나에 담고, **SIM.boot(root) 를 부를 때만** 화면을 만든다.
         sim.html 이 마지막에 SIM.boot(document.getElementById('simApp')) 를 부른다.
         index.html 은 boot 를 부르지 않는다 → 이 파일을 불러도 홈 화면에 아무것도 생기지 않아야 한다.
@@ -25,7 +26,7 @@
      SIM_CIRCUITS.push({
        no    : 1,
        title : 'AND · OR — 직렬과 병렬',
-       unit  : 'Ⅲ. 기본 논리 회로',       // 배우기 단원(되돌아가기 단추용)
+       unit  : 'Ⅴ. 기본 논리 회로',       // 배우기 단원(되돌아가기 단추용)
        goal  : '…',                      // 무엇을 해 보나(한두 문장)
        // 소자 · 선 연결 · 미션 목표 · 힌트(무엇을 볼지까지만 — 정답 금지) … ← E 가 정함
      });
