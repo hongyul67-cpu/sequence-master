@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>기동·정지 버튼의 접점 상태</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#172b35;font:16px/1.55 system-ui,"맑은 고딕",sans-serif}main{max-width:850px;margin:auto;padding:16px}header,section{background:white;border:1px solid #c4d3dd;border-radius:10px;padding:clamp(13px,3vw,26px);margin:12px 0}h1,h2,h3{line-height:1.35;margin:.35em 0 .65em}p{margin:.6em 0}nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}a{color:#0c5964}button,nav a{font:inherit;border:1px solid #62919a;background:#edf8f8;color:#134b54;padding:6px 10px;border-radius:6px;cursor:pointer}button[aria-pressed=true],button.save{background:#145965;color:white}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #225b84;outline-offset:2px}
+.slide{background:#eef6f7;border-left:4px solid #347c83;padding:14px;margin-bottom:10px}table{border-collapse:collapse;width:100%;margin:7px 0}th,td{border:1px solid #a0b4bd;padding:6px;text-align:center}th{background:#e8f1f3}th[scope=row]{text-align:left}td select{width:100%}fieldset{border:1px solid #b2c6ca;border-radius:6px;min-width:0;padding:12px;margin:14px 0}legend{font-weight:bold}label{display:block;margin:5px 0}input,select,textarea{font:inherit;color:inherit;border:1px solid #859da7;border-radius:4px;padding:4px;max-width:100%}textarea,.identity input{display:block;width:100%}textarea{min-height:54px}.identity>label{flex:1 1 100px;min-width:0}.model{border:1px solid #c0d1d5;background:#f6fafb;padding:12px}.symbols{width:min(100%,440px);height:auto;display:block;margin:7px auto}.blank{border-bottom:1px solid #718994;min-height:2em}
+@media(max-width:480px){main{padding:8px}th,td{font-size:.88rem;padding:4px}fieldset{padding:8px}}
+@page{size:A4 portrait;margin:15mm}@media print{body{background:white;font-size:11pt;color:black}main{padding:0;max-width:none}main>:not(#worksheet),#worksheet button{display:none}#worksheet{margin:0;border:0;padding:0}.blank{min-height:12mm}#worksheet td{height:12mm}}
+</style></head><body><main>
+<header><a href="index.html">시퀀스 마스터 홈</a><h1>기동·정지 버튼의 접점 상태</h1><p>1~2차시 · 학기 편성 1~5주. 포장대 요청 표시등의 직렬 회로를 관찰합니다. 이 모형의 버튼은 손을 떼면 원래 위치로 돌아오며 자기유지 접점은 없습니다.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav></header>
+<section id="slides"><h2>설명 슬라이드</h2><div class="slide" aria-live="polite"><h3 id="title"></h3><p id="text"></p><p id="ask"></p></div><div class="row"><button id="prev">이전 장</button><span id="number"></span><button id="next">다음 장</button></div></section>
+<section id="worksheet"><h2>포장대 버튼 상태별 접점표</h2><p>반 __________　번호 ______　이름 ______________</p><p>PB1은 기동 버튼, PB0은 정지 버튼입니다. 처음에는 둘 다 놓여 있습니다. 아래 그림은 그때의 접점과 표시등입니다.</p><div id="paperDiagram"></div>
+<p>1~3주 · 기동과 정지의 접점 종류, 눌렀을 때와 뗐을 때의 차이</p><div class="blank"></div><p>4주 · 표시등의 첫 예상을 쓴 뒤 모형으로 확인하세요. 접점은 ‘열림/닫힘’, 표시등은 ‘켜짐/꺼짐’으로 적습니다.</p>
+<table><thead><tr><th>PB1 기동 / PB0 정지</th><th>표시등 예상</th><th>PB1 접점 관찰</th><th>PB0 접점 관찰</th><th>표시등 관찰</th></tr></thead><tbody id="paperRows"></tbody></table>
+<p>5주 · 첫 예상과 관찰을 한 조합에서 비교하세요.</p><div class="blank"></div><p>가상 짝은 “두 버튼을 같이 누르면 두 접점이 모두 닫힌다”고 했습니다. 무엇을 고쳐야 하나요? 어느 접점 때문에 경로가 이어지거나 끊어지는지 쓰세요.</p><div class="blank"></div><button id="printSheet">빈 학습지 A4 인쇄</button></section>
+<section id="assignment"><h2>버튼 상태별 접점표 · 파일 과제</h2><form id="record">
+<fieldset><legend>1~3주 · 접점 종류와 첫 설명</legend><p>PB1과 PB0은 표시등과 직렬로 연결됩니다. 다른 접점이나 갈라지는 경로는 없습니다.</p><div id="taskDiagram"></div>
+<div class="row"><label>PB1의 접점 종류 <select name="kind1" required><option value="">선택</option><option>a접점</option><option>b접점</option></select></label><label>PB0의 접점 종류 <select name="kind0" required><option value="">선택</option><option>a접점</option><option>b접점</option></select></label></div>
+<label>각 버튼을 누를 때와 뗄 때 접점이 어떻게 달라질까요?<textarea name="reason" required maxlength="420"></textarea></label></fieldset>
+<fieldset><legend>4주 · 네 조합의 표시등 예상</legend><p>모형을 보기 전에 네 조합의 표시등 상태를 고르세요.</p><table><thead><tr><th>PB1 기동 / PB0 정지</th><th>표시등 첫 예상</th></tr></thead><tbody id="predictions"></tbody></table><button type="button" id="lock">첫 예상 확정 · 모형 열기</button></fieldset>
+<fieldset id="observe" hidden><legend>4주 · 접점 모형 관찰</legend><p>한 번 누르면 ‘누른 채’, 다시 누르면 ‘손을 뗌’입니다. 두 버튼 상태를 정한 뒤 조합을 기록하세요.</p><div class="model"><div class="row"><button type="button" id="start" aria-pressed="false"></button><button type="button" id="stop" aria-pressed="false"></button></div><div id="liveDiagram"></div><p role="status" id="reading"></p><button type="button" id="capture">이 조합 관찰 기록</button></div>
+<table><thead><tr><th>PB1 / PB0</th><th>PB1 접점</th><th>PB0 접점</th><th>표시등</th></tr></thead><tbody id="observed"></tbody></table><p id="progress" role="status"></p></fieldset>
+<fieldset id="explain" hidden><legend>5주 · 내 예상과 짝의 설명 검토</legend><label>한 조합에서 첫 예상과 관찰을 비교하고 어느 접점이 근거인지 쓰세요.<textarea required name="comparison" maxlength="450"></textarea></label><p>가상 짝의 설명 “두 버튼을 같이 누르면 두 접점이 모두 닫힌다.”</p><label>짝의 설명을 고치고 표시등까지의 경로를 설명하세요.<textarea required name="revision" maxlength="450"></textarea></label>
+<div class="row identity"><label>반<input required name="cls" maxlength="40"></label><label>번호<input required name="num" maxlength="20"></label><label>이름<input required name="student" maxlength="40"></label></div><button class="save" type="submit">답안 파일 내려받기</button></fieldset><p id="message" role="status"></p></form><a href="hold-sheet.html">다음 단원 · 자기유지 관찰 기록지</a></section>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id),form=byId('record');
+const slides=[
+ ['1주 · 버튼과 접점을 구별하기','버튼은 사람이 누르는 조작부입니다. 접점은 그 조작에 따라 전기 경로를 열거나 닫는 부분입니다. 기호의 평상시는 버튼에 손을 대지 않은 상태입니다.','모형 회로에서 버튼 이름과 그 버튼이 움직이는 접점을 각각 짚어 보세요.'],
+ ['2주 · 기동 버튼의 a접점','a접점은 평상시에 열려 있고, 누른 동안 닫힙니다. 복귀형 버튼을 놓으면 접점이 다시 열립니다.','버튼을 눌렀다는 정보만으로 회로 전체가 통전한다고 말할 수 있을까요?'],
+ ['3주 · 정지 버튼의 b접점','b접점은 평상시에 닫혀 있고, 누른 동안 열립니다. 복귀형 버튼을 놓으면 다시 닫힙니다.','기동 버튼과 정지 버튼을 각각 눌렀을 때 한쪽은 닫히고 다른 쪽은 열리는 이유를 설명하세요.'],
+ ['4주 · 직렬 경로 읽기','전원에서 표시등을 지나 돌아오는 길이 하나이면 직렬 경로입니다. 모든 접점이 닫혀야 표시등이 켜집니다. 어느 한 접점이라도 열리면 꺼집니다.','두 버튼의 누름·뗌을 조합해 네 경우를 빠짐없이 만들어 보세요.'],
+ ['5주 · 근거로 설명 고치기','먼저 어떤 버튼을 누른 상태인지 씁니다. 다음으로 각 접점의 열림·닫힘을 읽고, 표시등까지 경로가 이어지는지 확인합니다.','짝의 설명이 관찰과 다르면 어떤 접점에서 판단이 달라졌는지 찾아보세요.']
+];
+let slide=0;
+function showSlide(){const [title,text,ask]=slides[slide];byId('title').textContent=title;byId('text').textContent=text;byId('ask').textContent=ask;byId('number').textContent=(slide+1)+' / '+slides.length;byId('prev').disabled=slide===0;byId('next').disabled=slide===slides.length-1}
+byId('prev').onclick=()=>{slide--;showSlide()};byId('next').onclick=()=>{slide++;showSlide()};showSlide();
+const pressed=b=>b?'누름':'뗌',closed=b=>b?'닫힘':'열림',lamp=b=>b?'켜짐':'꺼짐';
+function diagram(start,stop){
+ const on=start&&!stop;
+ const contact=(x,isClosed)=>'<path d="M'+x+' 48l44 '+(isClosed?'0':'-17')+'" stroke="#174d61" stroke-width="4"/><circle cx="'+x+'" cy="48" r="3"/><circle cx="'+(x+44)+'" cy="48" r="3"/>';
+ return '<svg class="symbols" viewBox="0 0 420 80" role="img" aria-label="PB1 '+closed(start)+', PB0 '+closed(!stop)+', 표시등 '+lamp(on)+'"><rect width="420" height="80" fill="white"/><g font-family="sans-serif" font-size="15" fill="#243b46" text-anchor="middle"><text x="20" y="23">＋</text><text x="90" y="22">PB1 기동</text><text x="211" y="22">PB0 정지</text><text x="320" y="22">표시등</text><text x="400" y="23">−</text></g><path d="M20 48H68 M112 48H189 M233 48H305 M335 48H400" stroke="#233c46" stroke-width="3"/>'+contact(68,start)+contact(189,!stop)+'<circle cx="320" cy="48" r="15" fill="'+(on?'#ffd14a':'white')+'" stroke="#233c46" stroke-width="2"/><path d="M310 38l20 20m0 -20l-20 20" stroke="#233c46" stroke-width="2"/></svg>';
+}
+byId('paperDiagram').innerHTML=byId('taskDiagram').innerHTML=diagram(false,false);
+const combos=[[false,false],[true,false],[false,true],[true,true]];
+const label=(a,b)=>pressed(a)+' / '+pressed(b);
+function addRow(body,heading){const row=body.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=heading;row.append(th);return row}
+for(const [index,[a,b]] of combos.entries()){
+ const text=label(a,b),paper=addRow(byId('paperRows'),text),seen=addRow(byId('observed'),text),pred=addRow(byId('predictions'),text);
+ for(let i=0;i<4;i++)paper.insertCell();for(let i=0;i<3;i++)seen.insertCell().textContent='—';
+ const sel=document.createElement('select');sel.required=true;sel.name='p'+index;sel.setAttribute('aria-label',text+' 표시등 예상');
+ for(const s of ['','켜짐','꺼짐'])sel.add(new Option(s||'선택',s));pred.insertCell().append(sel);
+}
+const value=name=>form.elements[name].value.trim();
+let start=false,stop=false,locked=false;
+const seen=new Set();
+function showModel(){
+ byId('start').textContent='PB1 기동 · '+pressed(start);byId('stop').textContent='PB0 정지 · '+pressed(stop);
+ byId('start').setAttribute('aria-pressed',start);byId('stop').setAttribute('aria-pressed',stop);byId('liveDiagram').innerHTML=diagram(start,stop);
+ byId('reading').textContent='PB1 접점 '+closed(start)+' · PB0 접점 '+closed(!stop)+' · 표시등 '+lamp(start&&!stop);
+}
+byId('start').onclick=()=>{start=!start;showModel()};byId('stop').onclick=()=>{stop=!stop;showModel()};
+byId('lock').onclick=()=>{
+ for(const field of form.querySelectorAll('fieldset:nth-of-type(-n+2) [required]')){
+   if(!field.reportValidity())return;
+   if(!field.value.trim()){field.focus();byId('message').textContent='예상 이유를 적으세요.';return}
+ }
+ for(const field of form.querySelectorAll('fieldset:nth-of-type(-n+2) input,fieldset:nth-of-type(-n+2) select,fieldset:nth-of-type(-n+2) textarea'))field.disabled=true;
+ locked=true;byId('lock').disabled=true;byId('observe').hidden=false;byId('message').textContent='첫 예상을 보관했습니다.';showModel();byId('start').focus();
+};
+byId('capture').onclick=()=>{
+ const index=combos.findIndex(([a,b])=>a===start&&b===stop),cells=byId('observed').rows[index].cells;
+ const values=[closed(start),closed(!stop),lamp(start&&!stop)];values.forEach((state,j)=>cells[j+1].textContent=state);
+ seen.add(index);byId('progress').textContent='관찰 기록 '+seen.size+' / 4';if(seen.size===4)byId('explain').hidden=false;
+};
+byId('printSheet').onclick=()=>window.print();
+let last='',id='';
+form.onsubmit=e=>{
+ e.preventDefault();if(!locked||seen.size!==4)return;
+ for(const input of byId('explain').querySelectorAll('[required]')){if(!input.value.trim()){input.focus();byId('message').textContent='내용을 입력하세요.';return}}
+ const answers=['PB1 기동 · '+value('kind1')+' / PB0 정지 · '+value('kind0'),'누름·뗌 첫 설명 · '+value('reason')];
+ combos.forEach(([a,b],i)=>answers.push('PB1 / PB0 '+label(a,b)+' · 표시등 첫 예상 '+value('p'+i)+' · 모형 관찰 PB1 '+closed(a)+', PB0 '+closed(!b)+', 표시등 '+lamp(a&&!b)));
+ answers.push('예상과 관찰 비교 · '+value('comparison'),'가상 짝 설명 수정 · '+value('revision'));
+ const answer={type:'practice-answer-v1',tool:'contacts',task:'기동·정지 버튼의 접점 상태',cls:value('cls'),num:value('num'),name:value('student'),answers};
+ const signature=JSON.stringify(answer);if(last!==signature){id=crypto.randomUUID();last=signature}answer.id=id;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(answer,null,2)],{type:'application/json'})),link=document.createElement('a');
+ link.href=url;link.download=('접점상태_'+answer.cls+'_'+answer.num+'_'+answer.name).replace(/[<>:"/\\|?*]/g,'_')+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ byId('message').textContent='답안 파일을 내려받았습니다. 선생님이 안내한 곳에 전달하세요.';
+};
+</script></body></html>
