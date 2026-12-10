@@ -44,4 +44,4 @@ for(const node of document.querySelectorAll('.pathText'))node.innerHTML='<p><b>�
 const pairs=['0 / 0','1 / 0','0 / 1','1 / 1'];
 for(const [i,pair] of pairs.entries()){const label=document.createElement('label');label.textContent='MC1 / MC2 = '+pair;const select=document.createElement('select');select.required=true;select.name='pair'+i;for(const s of ['','허용','금지'])select.add(new Option(s||'선택',s));label.append(select);el('states').append(label)}
 function collect(){return [pairs.map((p,i)=>p+' '+val('pair'+i)).join(' / '),'정방향 차단 · '+val('cutF')+' / 역방향 차단 · '+val('cutR'),'④와 ⑦ 요청 비교 · '+val('requests'),'유지·차단 접점 역할 · '+val('roles'),'새 이송대의 금지 조합·차단 조건 · '+val('transfer')]}
-</script></body></html>
+</script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script></body></html>
