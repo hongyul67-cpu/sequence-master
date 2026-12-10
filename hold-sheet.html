@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시퀀스 마스터 · 자기 유지 관찰 기록지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#172630;font:16px/1.5 system-ui,"맑은 고딕",sans-serif}main,nav{max-width:810px;margin:auto;padding:16px 24px}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}nav a,summary{color:#105e67;font-weight:700}button{padding:.6em 1em;font:inherit;border:0;border-radius:6px;background:#105e67;color:white;cursor:pointer}article,details{background:white;padding:22px;margin-bottom:16px}h1{font-size:1.7em;color:#114b55;border-bottom:3px solid;padding-bottom:.2em;margin:.1em 0}h2{font-size:1.1em;margin:1em 0 .25em}p{margin:.3em 0 .6em}.who{display:flex;gap:1em;flex-wrap:wrap}.who span{min-width:5em;border-bottom:1px solid #555}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center}td,th{border:1px solid #758088;padding:.35em .2em}thead th{background:#e8f1f1}tbody td{height:2.7em}.line{min-height:2.2em;border-bottom:1px solid #748487;margin:.1em 0}.hint{font-size:.94em;color:#384b55}summary{cursor:pointer}
+@media(max-width:520px){main,nav{padding:10px}article,details{padding:14px}table{font-size:.88em}}
+@page{size:A4 portrait;margin:14mm}@media print{body{background:white;color:black;font-size:11pt}main,article{margin:0;max-width:none;padding:0}nav,details{display:none}tbody td{height:13mm}h2{margin-top:7mm}.line{min-height:12mm}}
+</style>
+</head><body>
+<nav aria-label="수업 도구"><a href="index.html">시퀀스 마스터</a><a href="sim.html?c=2#predict">자기 유지 예상 활동</a><button type="button" onclick="window.print()">학생용 한 쪽 인쇄</button></nav>
+<main><article>
+<h1>자기 유지 회로 관찰 기록지</h1>
+<p class="who"><span>반</span><span>번호</span><span>이름</span><span>관찰한 짝</span></p>
+<p>시퀀스 마스터의 2번 회로 ‘자기 유지 — 컨베이어 운전·정지’를 사용합니다. 기동 버튼은 PB1, 전자 접촉기 코일은 MC, 운전 표시등은 RL입니다.</p>
+<h2>1. 먼저 예상하기</h2>
+<p>컨베이어가 멈춘 상태에서 시작합니다. 다른 버튼은 그대로 두고 PB1만 눌렀다 뗍니다. 조작하기 전에 아래 표의 <b>내 예상</b> 열을 모두 채우세요.</p>
+<table><thead><tr><th rowspan="2" scope="col">조작 시점</th><th rowspan="2" scope="col">내 예상<br>운전 표시등 RL</th><th colspan="2" scope="colgroup">시뮬레이터에서 관찰</th></tr><tr><th scope="col">코일 MC</th><th scope="col">표시등 RL</th></tr></thead>
+<tbody><tr><th scope="row">처음</th><td></td><td></td><td></td></tr><tr><th scope="row">PB1을 누른 동안</th><td></td><td></td><td></td></tr><tr><th scope="row">PB1을 뗀 직후</th><td></td><td></td><td></td></tr></tbody></table>
+<p class="hint">코일에는 ‘여자·소자’, 표시등에는 ‘켜짐·꺼짐’을 적으세요.</p>
+<h2>2. 조작하고 설명하기</h2>
+<p>‘손을 떼면 어떻게 될까?’에서 한 명은 가상 버튼을 조작하고 짝은 표의 두 관찰 열을 채웁니다. PB1을 뗀 직후 코일의 상태를 설명하는 <b>접점 기호와 회로에서의 위치</b>를 적으세요.</p>
+<div class="line"></div>
+<p>내 예상과 관찰이 같거나 달랐던 한 칸을 고르고 그 이유를 한 문장으로 쓰세요.</p><div class="line"></div>
+<h2>3. 실제 장비에서 비교하기 · 실습 시간에 작성</h2>
+<p>교사가 지정한 장비에서 같은 조작을 관찰한 경우에 작성하세요. 장비명과 실제 기동 버튼·운전 표시등의 이름, 손을 뗀 직후의 표시 상태를 기록하세요.</p><div class="line"></div>
+</article>
+<details><summary>교사용 확인 질문</summary><p>“손을 뗐을 때 PB1 접점과 MC 코일은 각각 어떤 상태인가요? 어느 접점이 PB1과 나란히 연결되어 있나요?” 운전 회로의 자기 유지용 MC-a와 표시등 줄의 MC-a를 구분해 설명하는지 확인하세요.</p></details>
+</main></body></html>

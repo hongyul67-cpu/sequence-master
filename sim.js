@@ -817,6 +817,7 @@ window.SIM = (function () {
       var p = app.pred, pressed = p.rows.length === 2, released = p.rows.length === 3;
       var h = '<div class="sim-task"><div class="sim-th" tabindex="-1">💡 ' +
         (p.path !== null ? '짝과 설명하기' : released ? '3 / 3 · 유지 경로 찾기' : pressed ? '2 / 3 · 버튼에서 손 떼기' : '1 / 3 · 운전 표시등 예상') + '</div>';
+      h += '<p><a href="hold-sheet.html" target="_blank" rel="noopener">자기 유지 관찰 기록지 열기 · A4 한 쪽</a></p>';
       if (p.guess === null) {
         h += '<p class="sim-tq">컨베이어가 멈춰 있습니다. 가상 기동 버튼 PB1을 누르면 운전 표시등 RL이 켜집니다. 다른 버튼을 건드리지 않고 PB1에서 손을 떼면 RL은 어떻게 될까요?</p>' +
           '<div class="sim-row"><button class="sim-btn" data-guess="on">켜진 채로 있다</button><button class="sim-btn" data-guess="off">꺼진다</button></div>';
