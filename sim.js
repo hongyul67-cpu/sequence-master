@@ -242,6 +242,7 @@ window.SIM = (function () {
   var STYLE_KEY = 'sequence-master_simStyle';
   var INPUT = { push: 1, 'switch': 1, limit: 1 };
   var COIL = { relay: 1, mc: 1, timer: 1 };
+  var HOLD_CONTACTS = { k_start: 'A', k_hold: 'B', k_rl: 'C' };
   var LOADK = { lamp: 'lamp', bz: 'bz', heater: 'thr', fan: 'motor', sol: 'coil', relay: 'coil', mc: 'coil', timer: 'coil', thr: 'thr' };
 
   function kids(n) { return n.ser || n.par || null; }
@@ -420,9 +421,20 @@ window.SIM = (function () {
       var nm = L.a != null ? L.a : L.b, dv = devOf(c, nm);
       s += SEQ.contact(ax, cy, { type: L.a != null ? 'a' : 'b', on: contactOn(c, S, L, nm), live: live,
                                  op: contactOp(c, L), label: contactLabel(c, L), style: o.style || 'ks' });
-      if (INPUT[dv.type] || dv.type === 'thr') {
+      if (!o.guided && (INPUT[dv.type] || dv.type === 'thr')) {
         s += '<rect class="sim-hit" data-dev="' + esc(nm) + '" x="' + (ax - 34) + '" y="' + (y + 6) + '" width="' + 84 +
              '" height="48" rx="8" fill="#1d4ed8" fill-opacity="0" style="cursor:pointer"><title>' + esc(nm) + ' ' + esc(dv.name || '') + '</title></rect>';
+      }
+    }
+    if (o.trace && HOLD_CONTACTS[L._id]) {
+      var badge = HOLD_CONTACTS[L._id];
+      s += '<circle cx="' + (ax - 29) + '" cy="' + (cy - 14) + '" r="11" fill="#1e40af"/>' +
+           SEQ.text(ax - 29, cy - 10, badge, { a: 'm', size: 13, c: '#fff' });
+      if (!o.solved) {
+        s += '<rect data-hold-path="' + L._id + '" x="' + (ax - 42) + '" y="' + (y + 2) + '" width="90" height="54" fill="transparent" style="cursor:pointer"><title>접점 ' + badge + ' 선택</title></rect>';
+      }
+      if (o.solved && L._id === 'k_hold') {
+        s += '<rect x="' + (ax - 42) + '" y="' + (y + 2) + '" width="90" height="54" rx="8" fill="none" stroke="#1e40af" stroke-width="3"/>';
       }
     }
     if (o.reveal && S.fault && S.fault.leaf === L._id) {
@@ -484,10 +496,11 @@ window.SIM = (function () {
     });
     return o;
   }
-  function setC(no) {
+  function setC(no, guided) {
     var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^c=/.test(p); });
     q.unshift('c=' + no);
-    try { history.replaceState(null, '', location.pathname + '?' + q.join('&') + location.hash); } catch (e) {}
+    var hash = guided ? '#predict' : (location.hash === '#predict' ? '' : location.hash);
+    try { history.replaceState(null, '', location.pathname + '?' + q.join('&') + hash); } catch (e) {}
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function el(h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
@@ -520,7 +533,7 @@ window.SIM = (function () {
       '<div class="sim-warn" id="simWarn"></div>' +
       '<div class="sim-main">' +
       '  <div class="sim-diag-wrap"><div class="sim-diag" id="simDiag"></div>' +
-      '    <div class="sim-legend">빨간 선 = 지금 전류가 흐르는 길 · 회로도의 누름 버튼 · 스위치 기호를 눌러도 됩니다<span class="sim-swipe"> · 회로도가 넓으면 옆으로 밀어 보세요 ↔</span></div></div>' +
+      '    <div class="sim-legend">빨간 선 = 지금 전류가 흐르는 길<span id="simTapTip"> · 회로도의 누름 버튼 · 스위치 기호를 눌러도 됩니다</span><span class="sim-swipe"> · 회로도가 넓으면 옆으로 밀어 보세요 ↔</span></div></div>' +
       '  <div class="sim-side"><div class="sim-panel" id="simCtl"></div><div class="sim-panel" id="simInd"></div></div>' +
       '</div>' +
       '<div class="sim-panel sim-chart-box"><div class="sim-ph">📈 타임차트 <span class="sim-dim">— 최근 ' + CHART_SEC + '초, 오른쪽 끝이 지금</span></div><div id="simChart"></div></div>' +
@@ -543,6 +556,7 @@ window.SIM = (function () {
       var c = app.c, h = '<button class="sim-tab' + (app.mode === 'free' ? ' on' : '') + '" data-m="free">① 자유 조작</button>';
       if ((c.missions || []).length) h += '<button class="sim-tab' + (app.mode === 'mission' ? ' on' : '') + '" data-m="mission">② 미션 <small>' + c.missions.length + '개</small></button>';
       if ((c.faults || []).length) h += '<button class="sim-tab' + (app.mode === 'fault' ? ' on' : '') + '" data-m="fault">③ 고장 찾기 <small>' + c.faults.length + '개</small></button>';
+      if (c.no === 2) h += '<button class="sim-tab' + (app.mode === 'predict' ? ' on' : '') + '" data-m="predict">💡 손을 떼면?</button>';
       h += '<span class="sim-sp"></span><button class="sim-tab sim-style" data-style="1" title="접점 기호 표기 바꾸기">기호: ' +
            (app.style === 'ring' ? '원형 단자' : 'KS 사선') + ' ⇄</button>';
       $('simModes').innerHTML = h;
@@ -557,14 +571,13 @@ window.SIM = (function () {
       var m = b.getAttribute('data-m'); if (m && m !== app.mode) setMode(m);
     };
 
-    function open(c) {
-      app.c = prep(c); setC(c.no);
+    function open(c, mode) {
+      app.c = prep(c);
       document.title = '시퀀스 — ' + c.no + '. ' + c.title;
-      app.mode = 'free'; app.ms = null; app.fs = null;
-      resetState();
-      paintPick(); paintModes(); paintGoal(); paintTask(); paintCtl(); paintAll();
+      paintPick(); setMode(mode || 'free');
     }
     function resetState() {
+      ptr = {};
       app.held = {};
       app.S = state(app.c);
       if (app.fs && app.fs.cur && !app.fs.done) app.S.fault = { leaf: app.fs.cur.leaf, kind: app.fs.cur.kind };
@@ -573,12 +586,15 @@ window.SIM = (function () {
     }
     function setMode(m) {
       app.mode = m; app.ms = null; app.fs = null;
+      app.pred = m === 'predict' ? { guess: null, path: null, rows: [] } : null;
+      setC(app.c.no, !!app.pred);
       if (m === 'mission') app.ms = { i: 0, res: [], t0: Date.now() };
       if (m === 'fault') {
         app.fs = { order: shuffle(app.c.faults), i: 0, res: [], t0: Date.now() };
         app.fs.cur = app.fs.order[0];
       }
       resetState();
+      if (app.pred) recordHold();
       paintModes(); paintGoal(); paintTask(); paintCtl(); paintAll();
     }
 
@@ -586,9 +602,10 @@ window.SIM = (function () {
       var c = app.c;
       var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^c=/.test(p); }).join('&');
       var learnHref = 'index.html' + (q ? '?' + q : '') + '#learn';
+      $('simTapTip').hidden = !!app.pred;
       $('simGoal').innerHTML = '<div class="sim-gt"><span class="sim-no">' + c.no + '</span> ' + esc(c.title) +
         ' <a class="sim-unit" href="' + esc(learnHref) + '">📖 ' + esc(c.unit || '배우기') + '</a></div>' +
-        '<div>' + (c.goal || '') + '</div>';
+        '<div>' + (app.pred ? '짝과 예상이 같은지 비교해 보세요. 한 사람은 가상 버튼을 조작하고, 다른 사람은 접점의 변화를 설명합니다.' : (c.goal || '')) + '</div>';
       $('simTry').innerHTML = (app.mode === 'free' && (c.try || []).length)
         ? '<div class="sim-panel"><div class="sim-ph">🖱️ 이렇게 해 보세요</div><ol class="sim-try">' + c.try.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol></div>' : '';
     }
@@ -596,6 +613,8 @@ window.SIM = (function () {
     /* ── 조작반 ── */
     function btnColor(k, d) { return d.color || (/정지|stop/i.test(d.name || '') ? 'red' : 'green'); }
     function paintCtl() {
+      $('simCtl').hidden = !!app.pred;
+      if (app.pred) { $('simCtl').innerHTML = ''; return; }
       var c = app.c, S = app.S, h = '<div class="sim-ph">🎛️ 조작반</div><div class="sim-btns">';
       Object.keys(c.dev).forEach(function (k) {
         var d = c.dev[k];
@@ -674,6 +693,7 @@ window.SIM = (function () {
     function hideLive() { return app.mode === 'fault' && app.fs && !app.fs.answered; }
     function paintDiag() {
       $('simDiag').innerHTML = drawSVG(app.c, app.S, { style: app.style, hideLive: hideLive(),
+        guided: !!app.pred, trace: app.pred && app.pred.rows.length === 3, solved: app.pred && app.pred.path !== null,
         reveal: app.mode === 'fault' && app.fs && app.fs.answered });
       /* 폰 폭에서 글자가 너무 작아지지 않게 — 회로도는 520px 아래로 줄이지 않고 옆으로 밀어 본다 */
       var sv = $('simDiag').querySelector('svg'), vb = sv && sv.viewBox && sv.viewBox.baseVal;
@@ -785,10 +805,76 @@ window.SIM = (function () {
     /* ── ② 미션 · ③ 고장 찾기 ── */
     function paintTask() {
       var box = $('simTask');
+      if (app.pred) return paintPredict(box);
       if (app.mode === 'mission') return paintMission(box);
       if (app.mode === 'fault') return paintFault(box);
       box.innerHTML = '';
     }
+    function recordHold() {
+      app.pred.rows.push(['PB1', 'MC', 'RL'].map(function (k) { return !!val(app.c, app.S, k); }));
+    }
+    function paintPredict(box) {
+      var p = app.pred, pressed = p.rows.length === 2, released = p.rows.length === 3;
+      var h = '<div class="sim-task"><div class="sim-th" tabindex="-1">💡 ' +
+        (p.path !== null ? '짝과 설명하기' : released ? '3 / 3 · 유지 경로 찾기' : pressed ? '2 / 3 · 버튼에서 손 떼기' : '1 / 3 · 운전 표시등 예상') + '</div>';
+      if (p.guess === null) {
+        h += '<p class="sim-tq">컨베이어가 멈춰 있습니다. 가상 기동 버튼 PB1을 누르면 운전 표시등 RL이 켜집니다. 다른 버튼을 건드리지 않고 PB1에서 손을 떼면 RL은 어떻게 될까요?</p>' +
+          '<div class="sim-row"><button class="sim-btn" data-guess="on">켜진 채로 있다</button><button class="sim-btn" data-guess="off">꺼진다</button></div>';
+      } else {
+        h += '<p>우리의 예상 · ' + (p.guess ? 'RL이 켜진 채로 있다' : 'RL이 꺼진다') + '</p>';
+        var times = ['처음', '누른 동안', '뗀 직후'];
+        h += '<table class="sim-record"><caption>가상 회로 관찰 기록</caption><thead><tr><th scope="col">순간</th><th scope="col">PB1</th><th scope="col">MC 코일</th><th scope="col">RL</th></tr></thead><tbody>' +
+          p.rows.map(function (r, i) {
+            return '<tr><th scope="row">' + times[i] + '</th><td>' + (r[0] ? '눌림' : '떼짐') + '</td><td>' +
+              (r[1] ? '여자' : '소자') + '</td><td>' + (r[2] ? '켜짐' : '꺼짐') + '</td></tr>';
+          }).join('') + '</tbody></table>';
+        if (pressed) {
+          h += '<p class="sim-tq">지금은 PB1을 누르고 있습니다. 손을 떼고 마지막 줄을 확인하세요.</p>' +
+            '<button class="sim-btn sim-primary" id="simLetGo">PB1에서 손 떼기</button>';
+        } else {
+          h += '<p>' + (p.guess === p.rows[2][2] ? '예상이 관찰과 일치합니다.' : '예상과 관찰이 다릅니다.') + ' 뗀 직후의 PB1과 RL을 비교해 보세요.</p>';
+          if (p.path === null) {
+            h += '<p class="sim-tq">PB1이 열려도 MC 코일로 전류가 흐르게 하는 접점은 어디인가요? 아래 회로도의 표시나 버튼을 고르세요.</p>' +
+              '<div class="sim-row"><button class="sim-btn" data-hold-path="k_start">A · 기동 버튼 접점</button>' +
+              '<button class="sim-btn" data-hold-path="k_hold">B · 운전 회로의 MC-a</button>' +
+              '<button class="sim-btn" data-hold-path="k_rl">C · 운전 표시등 줄의 MC-a</button></div>';
+          } else {
+            h += '<div class="sim-ex"><b>' + (p.path === 'k_hold' ? 'B를 찾았습니다.' : p.path === 'k_start' ? 'A는 손을 떼면 열립니다. B를 따라가 보세요.' : 'C는 표시등 줄에 있습니다. 코일이 있는 줄의 B를 살펴보세요.') +
+              '</b> PB1과 나란히 연결된 B의 MC-a가 닫혀 MC 코일에 계속 전류가 흐릅니다. 그래서 C의 MC-a도 닫힌 채로 있어 RL이 켜져 있습니다.</div>' +
+              '<div class="sim-row"><button class="sim-btn sim-primary" id="simPredictAgain">역할 바꿔 다시 하기</button><button class="sim-btn" id="simExplore">자유 조작으로</button></div>';
+          }
+        }
+      }
+      box.innerHTML = h + '</div>';
+    }
+    function updatePredict() {
+      changed(); paintTask();
+      $('simTask').querySelector('.sim-th').focus();
+    }
+    function chooseHoldPath(k) {
+      if (!app.pred || app.pred.rows.length !== 3 || app.pred.path !== null || !HOLD_CONTACTS[k]) return;
+      app.pred.path = k;
+      updatePredict();
+    }
+    $('simTask').addEventListener('click', function (e) {
+      var p = app.pred, b = e.target.closest('button');
+      if (!p || !b) return;
+      if (b.hasAttribute('data-guess') && p.guess === null) {
+        p.guess = b.getAttribute('data-guess') === 'on';
+        press(app.c, app.S, 'PB1'); recordHold(); updatePredict();
+      } else if (b.id === 'simLetGo' && p.rows.length === 2) {
+        release(app.c, app.S, 'PB1'); recordHold(); updatePredict();
+      } else if (b.hasAttribute('data-hold-path')) chooseHoldPath(b.getAttribute('data-hold-path'));
+      else if (b.id === 'simPredictAgain' || b.id === 'simExplore') {
+        setMode(b.id === 'simExplore' ? 'free' : 'predict');
+        var focus = $('simTask').querySelector('.sim-th') || $('simModes').querySelector('.on');
+        if (focus) focus.focus();
+      }
+    });
+    $('simDiag').addEventListener('click', function (e) {
+      var target = e.target.closest('[data-hold-path]');
+      if (target) chooseHoldPath(target.getAttribute('data-hold-path'));
+    });
     function paintMission(box) {
       var c = app.c, M = c.missions, ms = app.ms;
       if (ms.done) return;
@@ -919,7 +1005,7 @@ window.SIM = (function () {
     }, 50);
 
     var want = +P.c, first = CS.filter(function (c) { return c.no === want; })[0] || CS[0];
-    open(first);
+    open(first, first.no === 2 && location.hash === '#predict' ? 'predict' : 'free');
   }
 
   return {

@@ -52,7 +52,7 @@
 <script src="quiz.js"></script>
 <script src="games.js"></script>
 <!-- 회로 시뮬레이터 — 화면은 sim.html. 여기서는 회로 수만 센다(SIM.boot 를 부르지 않으므로 엔진은 안 돈다) -->
-<script src="sim.js"></script>
+<script src="sim.js?v=20261210-hold"></script>
 <script src="sim-circuits.js"></script>
 
 <style>
@@ -261,7 +261,10 @@ window.BACKBAR_HOME   = function(){ go('home'); };
 window.BACKBAR_ATHOME = function(){ return curView === 'home'; };
 
 /* 시뮬레이터 등 다른 쪽으로 갈 때 — ?rc= · ?fix= 를 그대로 물고 간다 */
-function carry(url){ return url + (url.indexOf('?')<0 ? location.search : location.search.replace(/^\?/,'&')); }
+function carry(url){
+  var parts = url.split('#'), base = parts[0];
+  return base + (base.indexOf('?') < 0 ? location.search : location.search.replace(/^\?/, '&')) + (parts[1] ? '#' + parts[1] : '');
+}
 
 function render(view){
   var v = $('#view');
@@ -311,6 +314,9 @@ function homeCards(){
     { ic:'⚡', t:'회로 시뮬레이터', step:'2', href:'sim.html', ready:M.length>0,
       d:'버튼을 눌러 릴레이 · 램프 · 모터가 움직이는 것을 보고, 타임차트로 확인합니다.',
       n: '회로 ' + M.length + '개' },
+    { ic:'💡', t:'손을 떼면 어떻게 될까?', href:'sim.html?c=2#predict', ready:M.some(function(c){ return c.no === 2; }),
+      d:'기동 버튼에서 손을 뗀 순간의 운전 표시등을 예상하고, 회로도에서 이유를 찾아보세요.',
+      n:'짝과 함께 · 약 2분' },
     { ic:'🎮', t:'게임', step:'3', view:'game', ready:G.length>0,
       d:'기호 판별 · 타임차트 예측 · 고장 찾기를 게임으로 다집니다.',
       n: '게임 ' + G.length + '종' },
