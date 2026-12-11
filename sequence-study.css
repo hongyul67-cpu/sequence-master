@@ -1,0 +1,16 @@
+.seq-guide,.seq-hold,.seq-mapping{margin:1rem 0;padding:clamp(.9rem,3vw,1.4rem);background:white;border:1px solid #bfced1;border-radius:10px;color:#183743;overflow-wrap:anywhere}
+.seq-guide p,.seq-hold p{margin:.65rem 0}
+.seq-links{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.seq-links a,.seq-links button{display:inline-block;border:1px solid #28677b;border-radius:6px;padding:.48rem .75rem;color:#154f62;background:#f4fafb;cursor:pointer;font:inherit;font-weight:650}
+.seq-links button[aria-pressed=true]{color:white;background:#175769;opacity:1}
+.seq-guide output{display:block;padding:.55em 0;color:#14596a;font-weight:700}
+.seq-guide .seq-demo{padding:1rem;background:#edf4f3;border-left:4px solid #1b6d68;margin-top:1rem}
+.seq-guide .seq-scroll{overflow-x:auto}
+.seq-guide table{width:100%;border-collapse:collapse;table-layout:auto;overflow-wrap:anywhere}
+.seq-guide td,.seq-guide th{border:1px solid #aebfc0;padding:.45em;text-align:left;font-size:.94rem}
+.seq-guide figure{margin:.6em 0}
+.seq-guide figure svg{display:block;width:100%;height:auto;min-width:500px}
+.seq-guide h3{font-size:1.08rem}
+.seq-guide a,.seq-mapping a{color:#11586a}
+@media(max-width:480px){.seq-guide{padding:.75em}.seq-demo table,.seq-scroll table{font-size:14px}.seq-guide th,.seq-guide td{font-size:14px;padding:.25em}}
+@media print{.seq-guide,.seq-hold,.seq-mapping{display:none!important}}
