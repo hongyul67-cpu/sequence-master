@@ -9,12 +9,12 @@
 @media(max-width:520px){main,nav{padding:10px}article,details{padding:14px}table{font-size:.88em}}
 @page{size:A4 portrait;margin:14mm}@media print{body{background:white;color:black;font-size:11pt}main,article{margin:0;max-width:none;padding:0}nav,details{display:none}tbody td{height:13mm}h2{margin-top:7mm}.line{min-height:12mm}}
 label{font-weight:600}.who label{flex:1 1 7em}.who input,textarea,select{font:inherit;padding:.35em;border:1px solid #768b92;border-radius:.3em;background:white;color:#192d35;width:100%}.who input{display:block}select{width:100%;min-width:0}textarea{display:block;min-height:3.5em}.actions{display:flex;flex-wrap:wrap;gap:.7em;align-items:center;margin:.8em 0}.paper{display:none}fieldset{margin:0;padding:0;border:0}button:disabled{background:#65767a}.mirror{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#105e67}
-@media print{.screen,form input,form select,form textarea{display:none!important}.paper{display:inline}.who label{flex:1}.who span{display:inline-block;min-width:3em}.mirror.line{display:block}td .mirror{display:inline}article{padding:0}h2{margin-top:4mm}.line{min-height:8mm}tbody td{height:10mm}}
+@media print{.screen,form input,form select,form textarea{display:none!important}.paper{display:inline}.who label{flex:1}.who span{display:inline-block;min-width:3em}.mirror.line{display:block}td .mirror{display:inline}article{padding:0}h2{margin-top:4mm}.line{min-height:12mm}tbody td{height:11mm}}
 </style>
 </head><body>
 <nav aria-label="수업 도구"><a href="index.html">시퀀스 마스터</a><button type="button" onclick="window.print()">학생용 기록지 인쇄</button><a href="https://hongyul67-cpu.github.io/cheolgyoan-master/grade-practical.html">교사용 파일 채점</a></nav>
-<main><article><form id="report">
-<h1>자기 유지 회로 관찰 기록지</h1>
+<main><article id="worksheet"><form id="report">
+<h1 id="assignment">자기 유지 회로 관찰 기록지</h1>
 <div class="who"><label>반<input name="cls" maxlength="16" required></label><label>번호<input name="num" maxlength="10" inputmode="numeric" required></label><label>이름<input name="student" maxlength="30" required></label></div>
 <p>시퀀스 마스터의 2번 회로 ‘자기 유지 — 컨베이어 운전·정지’를 사용합니다. 기동 버튼은 PB1, 전자 접촉기 코일은 MC, 운전 표시등은 RL입니다.</p>
 <h2>1. 먼저 예상하기</h2>
@@ -35,7 +35,7 @@ label{font-weight:600}.who label{flex:1 1 7em}.who input,textarea,select{font:in
 <div class="actions screen"><button type="submit">학생 답안 파일 받기</button></div></fieldset>
 <p class="screen" id="result" role="status">내려받은 JSON 파일을 선생님이 안내한 곳에 제출하세요.</p>
 </form></article>
-<details><summary>교사용 확인 질문</summary><p>“손을 뗐을 때 PB1 접점과 MC 코일은 각각 어떤 상태인가요? 어느 접점이 PB1과 나란히 연결되어 있나요?” 운전 회로의 자기 유지용 MC-a와 표시등 줄의 MC-a를 구분해 설명하는지 확인하세요.</p></details>
+
 </main><script>
 const form=document.getElementById('report'), get=name=>form.elements.namedItem(name);
 const moments=['처음','PB1을 누른 동안','PB1을 뗀 직후','PB0을 누른 동안'];
