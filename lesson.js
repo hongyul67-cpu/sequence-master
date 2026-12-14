@@ -534,6 +534,22 @@
     anso: ['자물쇠가 잠겼는지', '정말 0 V 인지', '꼬리표 글씨', '선 번호가 맞는지'], ansa: 1,
     anse: '검전은 검전기나 테스터로 전압이 정말 0 V 인지 재는 단계다.' });
 
+  groups.forEach(function(group, unitIndex){
+    var relatedFiles = [
+      [1], [1, 3], [6], [4], [4], [6, 8], [12, 15], [], [14], [16], [5, 17]
+    ][unitIndex];
+    group.idx.forEach(function(index, j){
+      var slide = L[index];
+      slide.materialId = 'sequence-book-' + (index + 1);
+      slide.materials = relatedFiles.map(function(week){
+        var file = week <= 5 ? 'contact-state.html' : week <= 10 ? 'hold-sheet.html' : 'interlock.html';
+        var name = week <= 5 ? '기동·정지 접점' : week <= 10 ? '자기유지 경로' : '정·역운전 조건';
+        return {label:name + ' 설명·모형 (' + week + '주 편성)', url:file + '?w=' + week + '#slides'};
+      });
+      var neighbour = group.idx[j + 1] ?? group.idx[j - 1];
+      if(neighbour != null) slide.materials.push({label:L[neighbour].t, url:'index.html?bp-slide=sequence-book-' + (neighbour + 1)});
+    });
+  });
   global.LESSON = L;
   global.UNITS = groups;
 })(window);

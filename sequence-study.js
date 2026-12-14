@@ -20,6 +20,31 @@
   get('assignment').after(transfer);
   const sheet = w => 'handout/w' + String(w).padStart(2, '0') + '.html';
 
+  const coreBook = [5, 27, 32][moduleNumber - 1];
+  const common = document.createElement('script');
+  common.src = ['localhost', '127.0.0.1', ''].includes(location.hostname) ? '../links/slide-activity.js' : 'https://hongyul67-cpu.github.io/links/slide-activity.js';
+  common.onload = update;
+  document.head.append(common);
+
+  function placeActivity(week, item) {
+    if (!window.SlideActivity || !note.isConnected) return;
+    const title = get(['title','seqTitle','heading'][moduleNumber - 1]).textContent;
+    const explanation = get(['text','seqTeach','bodyText'][moduleNumber - 1]);
+    const ask = get(moduleNumber === 2 ? 'seqAsk' : 'ask');
+    const url = new URL(location.pathname, location.href);
+    url.searchParams.set('w', week);
+    url.hash = 'slides';
+    const sources = [explanation, ask, ...note.querySelectorAll('.seq-caption, .seq-scroll, .seq-demo')];
+    window.SlideActivity.mount({
+      key:'sequence/' + location.pathname.split('/').pop() + '/' + week,
+      title, current:true, url:url.href, source:sources,
+      questions:[ask.textContent, ask.textContent === item.ask ? '짝에게 보여 줄 표의 시점과 접점 이름, 코일 또는 표시등의 상태를 차례로 적으세요.' : item.ask],
+      items:[{label:'교재 설명 · ' + item.origin, url:'index.html?bp-slide=sequence-book-' + coreBook},
+             {label:item.name + ' · 짝 응용 연습', url:'handout/class-w' + String(week).padStart(2, '0') + '.html#practice'}],
+      anchor:note, where:'beforeend'
+    });
+  }
+
   function choose(week, answer) {
     const item = data[week];
     chosen.set(week, answer);
@@ -40,8 +65,8 @@
     const next = week < last ? '7번 근거를 종이에 보관하세요.' : '이번 모듈의 종이를 모아 파일로 제출하세요.';
     note.innerHTML = '<div class="seq-links"><a href="' + sheet(week) + '">' + week + '주 유인물 · ' + item.name +
       '</a><a href="handout/m' + moduleNumber + '-plus.html">쉬운 단계와 심화</a></div>' +
-      '<p><a href="index.html#board">수업 슬라이드 열기</a> → ' + item.unit + ' 「' + item.origin + '」</p>' +
-      '<p>' + item.source + '</p><h3>자료 ' + week + ' · ' + item.caption + '</h3>' +
+      '<p><a href="index.html?bp-slide=sequence-book-' + coreBook + '">이 내용의 교재 슬라이드 열기</a> → ' + item.unit + ' 「' + item.origin + '」</p>' +
+      '<p>' + item.source + '</p><h3 class="seq-caption">자료 ' + week + ' · ' + item.caption + '</h3>' +
       '<div class="seq-scroll">' + item.record + item.figure + '</div>' +
       '<div class="seq-demo"><b>' + item.demo + '</b><p>' + item.method + '</p>' + item.example + '</div>' +
       '<p><b>잠깐 생각하기</b>　' + item.ask + '</p>';
@@ -55,6 +80,7 @@
     if (chosen.has(week)) choose(week, chosen.get(week));
     transfer.innerHTML = '<a href="' + sheet(week) + '">' + week + '주 유인물 7번</a> → 파일 과제 ' +
       item.field + '. ' + next + (hold ? ' 첫 예상은 모형을 보기 전에 적으세요.' : '');
+    placeActivity(week, item);
   }
 
   if (moduleNumber === 2) {
@@ -62,7 +88,7 @@
     function render() {
       get('seqTitle').textContent = current + '주 · ' + data[current].title;
       get('seqTeach').textContent = data[current].teach;
-      get('seqAsk').textContent = '모형 2번에서 PB1·PB0·MC·RL을 각각 찾아보세요.';
+      get('seqAsk').textContent = data[current].ask;
       get('prev').disabled = current === first;
       get('next').disabled = current === last;
       position.textContent = (current - first + 1) + ' / ' + (last - first + 1);

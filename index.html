@@ -770,6 +770,8 @@ function openBoard(){
 document.addEventListener('DOMContentLoaded', function(){
   headerSub();
   render(location.hash.slice(1) || 'home');
+  var query = new URLSearchParams(location.search);
+  if(query.has('bp-slide') || query.has('bp-sheet')) openBoard();
 });
 </script>
 
