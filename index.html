@@ -558,6 +558,8 @@ function startQuiz(v, mode, ui){
 }
 
 function drawQ(box){
+  /* 빨리 다음으로 넘어가도 이전 점수가 새 진리표나 접점을 가리지 않게 한다. */
+  document.querySelectorAll('body > .fx-gain,body > .fx-ring,body > .fx-p,body > .fx-combo').forEach(function(mark){ mark.remove(); });
   var q = quiz.list[quiz.i], isExam = quiz.mode === 'exam';
   box.innerHTML = '';
   box.appendChild(el('<div class="progress"><i style="width:' + (quiz.i/quiz.list.length*100) + '%"></i></div>'));
