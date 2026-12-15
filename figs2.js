@@ -613,28 +613,28 @@ var FIG2 = (function () {
       return F.svg(420, 360, s);
     } },
 
-  l2_tester: { cap: '테스터로 점검 — 전원을 끄고는 도통(삐)으로 접점 · 코일이 이어졌는지, 전원을 켜고는 전압으로 어디까지 전기가 왔는지 본다',
-    cards: ['테스터로 점검 — 끄고 도통, 켜고 전압'],
+  l2_tester: { cap: '모의 측정값 해석 — 도통은 전원을 격리하고 무전압이 확인된 회로에서만 확인한다. 오른쪽은 제공된 전압 기록이다.',
+    cards: ['테스터로 점검 — 도통과 모의 전압 기록'],
     draw: function () {
       var s = '';
       function meter(x, y, val, mode) {
         return F.box(x, y, 84, 108, { fill: C.yellowL, w: 1.8, r: 10 }) + F.box(x + 10, y + 10, 64, 32, { fill: '#e5f0e0', w: 1.2, r: 4, label: val, size: 15 }) +
           F.circle(x + 42, y + 70, 16, { fill: '#fff', w: 1.4 }) + F.t(x + 42, y + 70, mode, { a: 'm', size: 12, b: 1, halo: false });
       }
-      s += F.t(128, 26, '① 전원 OFF — 도통', { a: 'm', size: 15, b: 1, c: C.blue });
+      s += F.t(128, 26, '① 무전압 확인 후 도통', { a: 'm', size: 15, b: 1, c: C.blue });
       s += S.wire([[70, 60], [70, 110]]) + S.contact(70, 130, { type: 'a', op: 'push', on: true, label: 'PB1' }) + S.wire([[70, 150], [70, 200]]);
       s += meter(150, 76, '0 Ω 삐', 'Ω');
       s += F.path('M 150 104 C 120 96 100 104 70 104', { c: C.red, w: 1.8 }) + F.circle(70, 104, 3.5, { fill: C.red, c: C.red, w: 1 });
       s += F.path('M 150 170 C 120 176 100 158 70 158', { c: C.ink, w: 1.8 }) + F.circle(70, 158, 3.5, { fill: C.ink, c: C.ink, w: 1 });
-      s += note(128, 250, '누르고 0 Ω(삐) → 접점 정상', { a: 'm', c: C.ink });
+      s += note(128, 250, '누르면 0 Ω에 가까움 → 도통', { a: 'm', c: C.ink });
       s += F.line(262, 20, 262, 270, { c: C.edge, w: 1 });
-      s += F.t(392, 26, '② 전원 ON — 전압', { a: 'm', size: 15, b: 1, c: C.green });
+      s += F.t(392, 26, '② 모의 전압 기록', { a: 'm', size: 15, b: 1, c: C.green });
       s += bus(310, 360, 56, 'P') + bus(310, 360, 225, 'N');
       s += col(320, 56, 225, [at(100, pb('PB0', 'b')), at(180, cl('Ry'))]);
       s += meter(410, 76, '24 V', 'V');
       s += F.path('M 410 130 C 380 130 350 140 320 140', { c: C.red, w: 1.8 }) + F.circle(320, 140, 3.5, { fill: C.red, c: C.red, w: 1 });
       s += F.path('M 410 170 C 385 172 375 225 350 225', { c: C.ink, w: 1.8 }) + F.circle(350, 225, 3.5, { fill: C.ink, c: C.ink, w: 1 });
-      s += note(392, 250, '전압이 사라지는 곳 = 끊긴 곳', { a: 'm', c: C.ink });
+      s += note(392, 250, 'PB0 뒤 24 V → 접점이 닫힘', { a: 'm', c: C.ink });
       return F.svg(510, 270, s);
     } },
 
@@ -653,10 +653,10 @@ var FIG2 = (function () {
       return F.svg(520, 220, s);
     } },
 
-  l2_loto: { cap: 'LOTO(잠금 · 표지) — 끄고, 잠그고, 꼬리표를 달고, 정말 0 V 인지 재고 나서 손댄다',
+  l2_loto: { cap: '전기 작업 전 안전 조치 예 — 잠금·표지는 재투입을 막는다. 담당자가 잔류전하를 방전하고 무전압을 확인한다.',
     cards: ['안전 — 손대기 전에 LOTO'],
     draw: function () {
-      var s = '', st = [['① 차단', '전원 끄기'], ['② 잠금', '자물쇠'], ['③ 표지', '꼬리표'], ['④ 검전', '0 V 확인'], ['⑤ 작업', '이제 손댐']];
+      var s = '', st = [['① 확인', '모든 전원'], ['② 차단', '전원 분리'], ['③ 잠금', '표지 부착'], ['④ 방전', '잔류전하'], ['⑤ 검전', '무전압 확인']];
       st.forEach(function (it, i) {
         var x = 14 + i * 101;
         s += F.box(x, 34, 86, 62, { fill: i < 4 ? C.orangeL : C.greenL, w: 1.6 });
